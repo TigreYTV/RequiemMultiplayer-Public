@@ -2,14 +2,19 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
-## Corregido en la 1.0.1
-- **Pantalla en negro del invitado en una escena:** si iba con otro personaje y la escena no se dejaba saltar, el mod le cambiaba de personaje a mitad. Ahora vuelve a entrar solo en la partida del anfitrión, con la escena ya pasada.
-- Los enemigos compartidos vuelven a moverse por su cuenta durante las escenas.
-- Quien entra mientras el anfitrión está en una escena espera a que acabe.
-Estos arreglos todavía no se han visto dentro de Requiem.
+## Nuevo en la 1.1
+Escrito a partir de vuestras pruebas. **Todavía no se ha visto dentro de Requiem.**
+- **Escenas sin salir de la partida:** antes de empezar una escena, vuelve un momento el personaje de la historia. Al acabar recuperas el tuyo. Volver a entrar queda solo como último recurso.
+- **Lo que sueltan los enemigos se comparte:** sale en el mismo sitio para todos y desaparece cuando alguien lo coge.
+- **Historia y mecanismos compartidos:** lo que avanza en una partida avanza en las demás: cerraduras, interruptores, contenedores, cajas fuertes y puzles.
+- **Dar objetos y armas:** acércate a tu compañero, abre la mochila, elige el objeto y pulsa «Dar a...». No se dan las armas de siempre (el revólver de Grace; la pistola y el hacha de Leon), ni llaves o documentos.
+- **El revólver prestado de Grace viene cargado.**
+- **Sin vista borrosa** al jugar con otro personaje.
+- Corregido un error al recibir un golpe del compañero sobre un enemigo, que pudo cerrar el juego del invitado.
 
 ## Comprobado en Requiem
 - El invitado entra solo en el mundo del anfitrión y aparece a su lado.
+- Los mismos enemigos para los dos, hasta diez a la vez.
 
 ## Nuevo en la 1.0
 - **Un solo mundo, el del anfitrión.** Cuando él entra en su partida, los demás entran solos a su lado. Si carga o cambia de capítulo, le siguen.
@@ -26,6 +31,7 @@ Estos arreglos todavía no se han visto dentro de Requiem.
 
 ## A tener en cuenta
 - Los jefes, los agarres y las oleadas son lo menos seguro.
-- Los puzles, cajones y cerraduras todavía no se comparten.
+- Los cajones y las luces se comparten, pero no se ven moverse en el juego del otro.
+- Un arma dada puede no funcionar con todos los personajes.
 - Un jugador caído aún no tiene su propia postura.
 - Si ya estás en tu propia partida, el mod no te saca de ella: pulsa **F8** para entrar en la del anfitrión.
