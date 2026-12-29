@@ -2,6 +2,10 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.8
+**Todavía no se ha visto dentro de Requiem. Haz antes una copia de tus partidas guardadas.**
+- **Guardar de verdad:** el anfitrión puede guardar lleve al personaje que lleve, en sus partidas normales. Los demás siguen sin guardar: el mundo es del anfitrión.
+
 ## Nuevo en la 1.2.7
 **Todavía no se ha visto dentro de Requiem.**
 - **Atasco al pasar de capítulo:** si la escena que lleva al capítulo siguiente no arranca en 10 segundos, el mod pasa de capítulo él mismo.
