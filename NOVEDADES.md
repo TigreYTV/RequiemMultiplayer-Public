@@ -2,6 +2,9 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.6
+- **«Dar a (nombre)»:** la fila lleva siempre el nombre del compañero, con una fila para cada uno.
+
 ## Nuevo en la 1.2.5
 **Todavía no se ha visto dentro de Requiem.**
 - **«Dar» en el menú del objeto** es ahora una copia de la fila «Usar», y va justo antes de «Desechar». En la 1.2.4 no llegó a salir. Si sois más de dos, sale una fila por compañero.
