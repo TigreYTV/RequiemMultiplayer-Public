@@ -2,6 +2,15 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2
+Escrito a partir de vuestra última partida. **Todavía no se ha visto dentro de Requiem.**
+- **Siempre tu personaje.** Al entrar o cambiar de zona, la pantalla queda tapada unos segundos y sales ya con el tuyo. Los sucesos del mapa ya no te convierten en otro.
+- **Escenas de vídeo:** se ven con el personaje de la historia. El cambio se hace con la pantalla tapada, y al acabar sigues con el tuyo.
+- **Lo que pasa en el mapa, para todos:** si uno pone algo en marcha, como un coche que se mueve, también les pasa a los que van detrás.
+- **Muertes a la vez:** el golpe que mata se ve al momento en el juego de quien lo da, y los demás se enteran enseguida, con el mismo destrozo.
+- **Sales donde el juego te pone.** Solo apareces al lado del anfitrión si su partida ya estaba avanzada.
+- **Menos tirones** para el anfitrión cuando alguien entra.
+
 ## Nuevo en la 1.1.1
 Corregido a partir de vuestra última partida. **Todavía no se ha visto dentro de Requiem.**
 - **Cierre del juego del invitado:** matar a un enemigo que había matado el compañero podía cerrar el juego. Ahora se hace en un momento seguro y, si falla, el enemigo desaparece y no se insiste.
@@ -24,6 +33,7 @@ Escrito a partir de vuestras pruebas. **Todavía no se ha visto dentro de Requie
 ## Comprobado en Requiem
 - El invitado entra solo en el mundo del anfitrión y aparece a su lado.
 - Los mismos enemigos para los dos, hasta diez a la vez.
+- La munición de los enemigos sale para los dos.
 
 ## Nuevo en la 1.0
 - **Un solo mundo, el del anfitrión.** Cuando él entra en su partida, los demás entran solos a su lado. Si carga o cambia de capítulo, le siguen.
