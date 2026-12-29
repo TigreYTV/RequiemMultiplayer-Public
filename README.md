@@ -10,7 +10,7 @@ Ahora mismo permite crear una sala con Steam o por IP, entrar con un código, ve
 3. Pulsa **Instalar**. También instala [REFramework](https://github.com/praydog/REFramework) desde su página oficial, si no lo tienes.
 4. Pulsa **Jugar**.
 
-Avisa cuando hay una versión nueva del mod o del propio launcher, y se actualiza con un botón. No toca tus partidas guardadas.
+El launcher se actualiza solo al abrirlo. Si hay una versión nueva del mod, te avisa y la instalas con un botón. No toca tus partidas guardadas.
 
 ## Jugar con un amigo
 Con Steam abierto se juega por internet entre amigos de Steam, sin VPN. Sin Steam, tenéis que estar en la misma red o usar una VPN. Los dos necesitáis la misma versión del mod.
