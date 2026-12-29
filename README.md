@@ -2,7 +2,7 @@
 
 Mod multijugador para Resident Evil Requiem, **en pruebas**. Hecho por fans: no es de Capcom ni tiene relación con ellos.
 
-Ahora mismo permite crear una sala con Steam o por IP, entrar con un código, elegir a Leon o Grace y jugar en el mundo del anfitrión, con los mismos enemigos, objetos y puertas. La 1.0 todavía no se ha probado dentro del juego: haz antes una copia de tus partidas guardadas.
+Ahora mismo permite crear una sala con Steam o por IP, entrar con un código, elegir a Leon o Grace y jugar en el mundo del anfitrión, con los mismos enemigos, objetos y puertas. Está en pruebas: haz antes una copia de tus partidas guardadas.
 
 ## Instalar
 1. Descarga [RequiemMultiplayer.exe](https://github.com/TigreYTV/RequiemMultiplayer-Public/raw/main/RequiemMultiplayer.exe) y ábrelo.

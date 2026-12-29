@@ -1,6 +1,15 @@
-**La 1.0 está sin probar dentro de Requiem.** Las partes nuevas solo han pasado pruebas con un juego simulado: espera fallos. **Haz una copia de tus partidas guardadas antes de probar.**
+**En pruebas: espera fallos. Haz una copia de tus partidas guardadas antes de probar.**
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
+
+## Corregido en la 1.0.1
+- **Pantalla en negro del invitado en una escena:** si iba con otro personaje y la escena no se dejaba saltar, el mod le cambiaba de personaje a mitad. Ahora vuelve a entrar solo en la partida del anfitrión, con la escena ya pasada.
+- Los enemigos compartidos vuelven a moverse por su cuenta durante las escenas.
+- Quien entra mientras el anfitrión está en una escena espera a que acabe.
+Estos arreglos todavía no se han visto dentro de Requiem.
+
+## Comprobado en Requiem
+- El invitado entra solo en el mundo del anfitrión y aparece a su lado.
 
 ## Nuevo en la 1.0
 - **Un solo mundo, el del anfitrión.** Cuando él entra en su partida, los demás entran solos a su lado. Si carga o cambia de capítulo, le siguen.
