@@ -2,6 +2,9 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.3
+- **La linterna del compañero.** Se enciende y se apaga cuando él lo hace, sale de donde la lleva, apunta hacia donde él apunta e ilumina tu mapa.
+
 ## Nuevo en la 1.2.2
 - **Código fijo para las pruebas: TEST1.** Quien crea la partida tiene siempre ese código. El otro pulsa **Entrar con el código TEST1**, sin copiar nada; si la sala aún no está, la busca durante un minuto.
 - Solo se entra en salas de tus **amigos de Steam**, aunque otra persona use el mismo código.
