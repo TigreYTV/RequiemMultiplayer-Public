@@ -2,8 +2,13 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
-## Nuevo en la 1.2.9
+## Nuevo en la 1.2.10
 **Todavía no se ha visto dentro de Requiem.**
+- **HUNK se ve a sí mismo:** en la 1.2.9 el jugador se veía invisible en su propia pantalla.
+- **El hacha se puede usar:** ahora va en su hueco, con HUNK y con Leon.
+- **HUNK trae lo suyo:** Silencer 9, Clatter Carbine, hacha, munición, dos granadas y un inyector médico. Si el anfitrión es HUNK y la mochila de Leon ya tiene armas, usa esas.
+
+## Nuevo en la 1.2.9
 - **HUNK:** ya se puede elegir en la sala. Lleva el traje de The Commander, el que ya trae el juego, y los movimientos, las armas y la mochila de Leon.
 - En las escenas de vídeo sale Leon. Si el traje no entra bien, te quedas con Leon entero.
 
