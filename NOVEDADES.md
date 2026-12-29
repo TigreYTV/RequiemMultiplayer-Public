@@ -2,6 +2,11 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.9
+**Todavía no se ha visto dentro de Requiem.**
+- **HUNK:** ya se puede elegir en la sala. Lleva el traje de The Commander, el que ya trae el juego, y los movimientos, las armas y la mochila de Leon.
+- En las escenas de vídeo sale Leon. Si el traje no entra bien, te quedas con Leon entero.
+
 ## Nuevo en la 1.2.8
 **Todavía no se ha visto dentro de Requiem. Haz antes una copia de tus partidas guardadas.**
 - **Guardar de verdad:** el anfitrión puede guardar lleve al personaje que lleve, en sus partidas normales. Los demás siguen sin guardar: el mundo es del anfitrión.
