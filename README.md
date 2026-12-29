@@ -19,5 +19,5 @@ Con Steam abierto se juega por internet entre amigos de Steam, sin VPN. Sin Stea
 
 También se puede invitar desde un hueco libre de la sala, o entrar con un amigo que la tenga abierta.
 
-Los códigos que empiezan por `S-` son de Steam. Los demás llevan dentro la IP del anfitrión: dáselos solo a quien vaya a jugar contigo.
+Los códigos que empiezan por `S-` son de Steam y los que empiezan por `W-`, de Spacewar (el respaldo si Steam no deja abrir la sala). Los demás llevan dentro la IP del anfitrión: dáselos solo a quien vaya a jugar contigo.
 La conexión no va cifrada: juega solo con gente de confianza.

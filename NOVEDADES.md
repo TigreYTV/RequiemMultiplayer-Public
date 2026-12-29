@@ -1,13 +1,12 @@
 **En pruebas.** Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Los dos jugadores necesitáis la misma versión.
 
-## Novedades de la 0.7
-- **Steam:** tu nombre de Steam sale en la sala. Se puede invitar a amigos, entrar por código o entrar con un amigo que tenga la sala abierta, por internet y sin VPN. Entrar por IP sigue disponible.
-- **Cuerpos:** se ve a tu compañero como Leon o Grace, con su ropa y sus movimientos.
-- **Cambio de personaje:** al empezar la partida pasas a ser el que elegiste en la sala (Leon o Grace).
-- **Launcher 1.3.0:** diseño nuevo, y se actualiza solo al abrirlo. Si tienes uno anterior, pulsa **Actualizar** una última vez.
+## Novedades de la 0.8
+- **Respaldo con Spacewar:** si Steam no deja abrir la sala con Requiem (error 15), se abre sola con Spacewar. El código empieza por `W-`. Hace falta tener Requiem en tu cuenta de Steam.
+- También se puede forzar con «Usar Spacewar» en el panel del mod (tecla Insert).
+- **Corregido:** el cambio de personaje fallaba y te dejaba sin personaje. Si vuelve a fallar, el mod intenta devolverte el tuyo.
+- El registro explica mejor por qué falla una conexión.
 
 ## A tener en cuenta
-- Todo esto está probado fuera del juego, pero **todavía no dentro de Requiem**. Haz una copia de tus partidas guardadas antes.
-- Mientras no lleves al personaje de la historia, **la partida no se guarda**. El anfitrión debería elegir al del capítulo.
-- Aún no se ven las armas en las manos del compañero.
-- El cambio automático se puede desactivar en el panel del mod (tecla Insert).
+- La conexión por IP entre dos ordenadores ya ha funcionado en Requiem. Spacewar, los cuerpos y el cambio de personaje **aún no se han visto funcionar dentro del juego**. Haz una copia de tus partidas guardadas antes.
+- Mientras no lleves al personaje de la historia, **la partida no se guarda**.
+- Con Spacewar se entra solo por código: no hay invitaciones. Steam puede mostrar que estás jugando a Spacewar.
