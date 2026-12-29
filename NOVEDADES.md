@@ -2,6 +2,11 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.2
+- **Código fijo para las pruebas: TEST1.** Quien crea la partida tiene siempre ese código. El otro pulsa **Entrar con el código TEST1**, sin copiar nada; si la sala aún no está, la busca durante un minuto.
+- Solo se entra en salas de tus **amigos de Steam**, aunque otra persona use el mismo código.
+- Si no la encuentra, en el panel del mod (Insert) sale también un código como los de antes.
+
 ## Nuevo en la 1.2.1
 Corregido a partir de vuestra última partida. **Todavía no se ha visto dentro de Requiem.**
 - **Dar objetos, de dos formas.** En la mochila, al elegir un objeto, debe salir «Dar a...» con el nombre de cada compañero. Y con la mochila abierta, la tecla **G** abre una lista: pulsa el número de lo que quieras dar.
