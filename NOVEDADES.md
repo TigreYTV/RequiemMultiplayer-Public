@@ -2,6 +2,16 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.4
+**Todavía no se ha visto dentro de Requiem.**
+- **Pasar de capítulo.** El mod ya no cambia de personaje mientras una escena está arrancando o llevándote al capítulo siguiente. Eso os dejó atascados.
+- **Menos espera tras las escenas.** Vuelves a ser tu personaje en unos 2 o 3 segundos.
+- **Votar para saltar una escena: tecla V.** Se salta cuando la votan todos los que la están viendo. Si solo la ves tú, basta tu voto.
+- **Si nadie lleva a Grace, sus escenas se saltan solas.** Igual con las de Leon.
+- **«Dar a...» en el menú del objeto.** La fila se añade ahora en el momento en que el juego dibuja ese menú. La tecla G sigue estando.
+- **La criatura:** cuando se esconde en un juego, el otro ya no la saca durante un minuto. Si quien la llevaba se va a otra zona, no aparece a tu lado.
+- **El mechero de Grace** también ilumina en la pantalla del compañero.
+
 ## Nuevo en la 1.2.3
 - **La linterna del compañero.** Se enciende y se apaga cuando él lo hace, sale de donde la lleva, apunta hacia donde él apunta e ilumina tu mapa.
 
