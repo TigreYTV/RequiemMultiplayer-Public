@@ -5,3 +5,4 @@
 - Código de sala para entrar sin escribir la IP (misma red o VPN).
 - Launcher en `.exe`: instala el mod y REFramework, y avisa de versiones nuevas.
 - Aviso si no lleváis la misma versión.
+- **Corregido:** el launcher se cerraba al abrirlo en Windows. Si te pasó, vuelve a descargarlo.
