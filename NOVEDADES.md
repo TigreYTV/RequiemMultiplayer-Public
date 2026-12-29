@@ -2,13 +2,22 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.1.1
+Corregido a partir de vuestra última partida. **Todavía no se ha visto dentro de Requiem.**
+- **Cierre del juego del invitado:** matar a un enemigo que había matado el compañero podía cerrar el juego. Ahora se hace en un momento seguro y, si falla, el enemigo desaparece y no se insiste.
+- **Tu pausa ya no para el mundo** cuando hay alguien más: ni el menú de pausa ni la mochila. Tu personaje se queda quieto y los enemigos te pueden atacar.
+- **Grace lleva la S&S M232** cargada y con 20 balas, en vez del Requiem.
+- **Munición de los enemigos:** ahora sale también para Grace aunque no lleve nada parecido en la mochila.
+- **Hierbas y objetos repetidos:** el mod se fija en lo que entra en tu mochila y se lo quita al compañero.
+- **«Dar a...»** sale una vez por cada compañero, con su nombre. Si no aparece, también se puede dar desde el panel del mod (tecla Insert), en «Dar objetos».
+- Corregido un fallo que podía quitar «Multijugador» de los menús.
+
 ## Nuevo en la 1.1
 Escrito a partir de vuestras pruebas. **Todavía no se ha visto dentro de Requiem.**
 - **Escenas sin salir de la partida:** antes de empezar una escena, vuelve un momento el personaje de la historia. Al acabar recuperas el tuyo. Volver a entrar queda solo como último recurso.
 - **Lo que sueltan los enemigos se comparte:** sale en el mismo sitio para todos y desaparece cuando alguien lo coge.
 - **Historia y mecanismos compartidos:** lo que avanza en una partida avanza en las demás: cerraduras, interruptores, contenedores, cajas fuertes y puzles.
-- **Dar objetos y armas:** acércate a tu compañero, abre la mochila, elige el objeto y pulsa «Dar a...». No se dan las armas de siempre (el revólver de Grace; la pistola y el hacha de Leon), ni llaves o documentos.
-- **El revólver prestado de Grace viene cargado.**
+- **Dar objetos y armas:** acércate a tu compañero, abre la mochila, elige el objeto y pulsa «Dar a...». No se dan las armas de siempre (la S&S M232 de Grace; la pistola y el hacha de Leon), ni llaves o documentos.
 - **Sin vista borrosa** al jugar con otro personaje.
 - Corregido un error al recibir un golpe del compañero sobre un enemigo, que pudo cerrar el juego del invitado.
 
