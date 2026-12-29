@@ -2,6 +2,16 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.1
+Corregido a partir de vuestra última partida. **Todavía no se ha visto dentro de Requiem.**
+- **Dar objetos, de dos formas.** En la mochila, al elegir un objeto, debe salir «Dar a...» con el nombre de cada compañero. Y con la mochila abierta, la tecla **G** abre una lista: pulsa el número de lo que quieras dar.
+- **La criatura que huye de la luz** ya no debería irse y volver: solo un juego decide cuándo sale y cuándo se esconde, y en los demás se ve lo mismo.
+- **Revivir:** si te atrapa y te levantan, ya no debería quedar una muerte esperando ni la mochila bloqueada.
+- **Mismo capítulo:** el juego de cada uno ya no puede creer que estáis en sitios distintos con el mismo mundo. Cambiar de capítulo no manda a nadie al menú.
+- **No perder lo avanzado:** cuando el juego quiere guardar y no puede porque no llevas al personaje de la historia, el mod guarda ese punto aparte. Si morís, volvéis ahí. Al abrir otro día, el anfitrión puede seguir desde él con **F8** en el menú principal. Tu partida normal no se toca.
+- **Nunca sin arma:** si llegas a una zona sin ninguna, se te presta la tuya.
+- **Entrar más rápido:** el mundo se prepara una sola vez.
+
 ## Nuevo en la 1.2
 Escrito a partir de vuestra última partida. **Todavía no se ha visto dentro de Requiem.**
 - **Siempre tu personaje.** Al entrar o cambiar de zona, la pantalla queda tapada unos segundos y sales ya con el tuyo. Los sucesos del mapa ya no te convierten en otro.
