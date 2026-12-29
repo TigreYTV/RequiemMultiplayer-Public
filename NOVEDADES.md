@@ -1,12 +1,12 @@
 **En pruebas.** Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Los dos jugadores necesitáis la misma versión.
 
-## Novedades de la 0.8
-- **Respaldo con Spacewar:** si Steam no deja abrir la sala con Requiem (error 15), se abre sola con Spacewar. El código empieza por `W-`. Hace falta tener Requiem en tu cuenta de Steam.
-- También se puede forzar con «Usar Spacewar» en el panel del mod (tecla Insert).
-- **Corregido:** el cambio de personaje fallaba y te dejaba sin personaje. Si vuelve a fallar, el mod intenta devolverte el tuyo.
-- El registro explica mejor por qué falla una conexión.
+## Novedades de la 0.8.1
+- **Tu compañero te ve como el personaje que elegiste** en la sala (Leon o Grace), aunque tú sigas llevando al de la historia. Así la partida se guarda con normalidad.
+- **El cambio de tu propio personaje pasa a ser opcional:** falla en Requiem y te dejaba sin personaje. Ahora está apagado y, si falla al probarlo, el mod intenta devolverte el tuyo.
+- El mod apunta en `requiem_mp_personaje.txt` cómo funciona tu personaje por dentro, para poder arreglar el cambio.
 
-## A tener en cuenta
-- La conexión por IP entre dos ordenadores ya ha funcionado en Requiem. Spacewar, los cuerpos y el cambio de personaje **aún no se han visto funcionar dentro del juego**. Haz una copia de tus partidas guardadas antes.
-- Mientras no lleves al personaje de la historia, **la partida no se guarda**.
-- Con Spacewar se entra solo por código: no hay invitaciones. Steam puede mostrar que estás jugando a Spacewar.
+## Comprobado en Requiem
+- Sala con código por Spacewar y por IP entre dos ordenadores, y empezar la partida juntos.
+
+## Falta comprobar en Requiem
+- Verse el cuerpo dentro de la partida y recuperar tu personaje si falla el cambio. Haz una copia de tus partidas guardadas antes.
