@@ -51,6 +51,8 @@ SOFTWARE.
 
 == re9-coop-online ==
 El montaje de los cuerpos y el cambio de personaje (cuerpo.lua, jugador.lua y cambio.lua) se basan en este mod.
+También el mundo del anfitrión, los enemigos, objetos, puertas, armas, y caer y levantar
+(mundo.lua, empaquetar.lua, enemigos.lua, objetos.lua, puertas.lua, arma.lua y caido.lua).
 
 MIT License
 
