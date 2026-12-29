@@ -1,0 +1,30 @@
+name: Publicar release
+on:
+  push:
+    branches: [main]
+    paths: [version.json, RequiemMultiplayer.exe, NOVEDADES.md, .github/workflows/release.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crear o actualizar la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(jq -er .version version.json)
+          zip="RequiemMultiplayer-$v.zip"
+          echo "$(jq -er .sha256 version.json)  $zip" | sha256sum -c
+          if gh release view "v$v" >/dev/null 2>&1; then
+            gh release edit "v$v" --notes-file NOVEDADES.md
+            gh release upload "v$v" RequiemMultiplayer.exe "$zip" --clobber
+          else
+            gh release create "v$v" RequiemMultiplayer.exe "$zip" --target "$GITHUB_SHA" \
+              --title "Requiem Multiplayer $v" --notes-file NOVEDADES.md --latest
+          fi
