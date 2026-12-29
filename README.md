@@ -2,7 +2,7 @@
 
 Mod multijugador para Resident Evil Requiem, **en pruebas**. Hecho por fans: no es de Capcom ni tiene relación con ellos.
 
-Ahora mismo permite crear una sala, entrar con un código y ver el nombre del otro jugador moviéndose. Todavía no se ve su cuerpo.
+Ahora mismo permite crear una sala con Steam o por IP, entrar con un código, ver a tu compañero como Leon o Grace y jugar con el que elijas. Está en pruebas.
 
 ## Instalar
 1. Descarga [RequiemMultiplayer.exe](https://github.com/TigreYTV/RequiemMultiplayer-Public/raw/main/RequiemMultiplayer.exe) y ábrelo.
@@ -13,9 +13,11 @@ Ahora mismo permite crear una sala, entrar con un código y ver el nombre del ot
 Avisa cuando hay una versión nueva del mod o del propio launcher, y se actualiza con un botón. No toca tus partidas guardadas.
 
 ## Jugar con un amigo
-Tenéis que estar en la misma red o usar una VPN, y llevar la misma versión del mod.
+Con Steam abierto se juega por internet entre amigos de Steam, sin VPN. Sin Steam, tenéis que estar en la misma red o usar una VPN. Los dos necesitáis la misma versión del mod.
 1. **Anfitrión:** Multijugador > Crear partida. Pulsa la fila del código para copiarlo y pásaselo a tu amigo.
 2. **Amigo:** copia el código y entra en Multijugador > Unirse a partida.
 
-El código lleva dentro la IP del anfitrión: dáselo solo a quien vaya a jugar contigo.
+También se puede invitar desde un hueco libre de la sala, o entrar con un amigo que la tenga abierta.
+
+Los códigos que empiezan por `S-` son de Steam. Los demás llevan dentro la IP del anfitrión: dáselos solo a quien vaya a jugar contigo.
 La conexión no va cifrada: juega solo con gente de confianza.

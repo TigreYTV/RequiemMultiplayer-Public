@@ -1,7 +1,13 @@
-**En pruebas.** Descarga `RequiemMultiplayer.exe`, ábrelo y pulsa **Instalar** o **Actualizar**. Los dos jugadores necesitáis la misma versión.
+**En pruebas.** Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Los dos jugadores necesitáis la misma versión.
 
-## Novedades
-- **Launcher 1.1.0:** ahora se actualiza a sí mismo. Si tienes uno anterior, descárgalo una última vez.
-- Si no tienes REFramework, instala la versión con la que se ha probado el mod. Si ya tienes uno, no lo cambia.
-- **Corregido:** el launcher se cerraba al abrirlo en Windows.
-- El mod es igual que en la 0.6: sala de espera dentro del menú del juego y código para entrar sin escribir la IP (misma red o VPN).
+## Novedades de la 0.7
+- **Steam:** tu nombre de Steam sale en la sala. Se puede invitar a amigos, entrar por código o entrar con un amigo que tenga la sala abierta, por internet y sin VPN. Entrar por IP sigue disponible.
+- **Cuerpos:** se ve a tu compañero como Leon o Grace, con su ropa y sus movimientos.
+- **Cambio de personaje:** al empezar la partida pasas a ser el que elegiste en la sala (Leon o Grace).
+- **Launcher 1.2.0:** diseño nuevo.
+
+## A tener en cuenta
+- Todo esto está probado fuera del juego, pero **todavía no dentro de Requiem**. Haz una copia de tus partidas guardadas antes.
+- Mientras no lleves al personaje de la historia, **la partida no se guarda**. El anfitrión debería elegir al del capítulo.
+- Aún no se ven las armas en las manos del compañero.
+- El cambio automático se puede desactivar en el panel del mod (tecla Insert).
