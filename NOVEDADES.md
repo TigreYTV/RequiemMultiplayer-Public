@@ -1,12 +1,14 @@
 **En pruebas.** Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Los dos jugadores necesitáis la misma versión.
 
-## Novedades de la 0.8.1
-- **Tu compañero te ve como el personaje que elegiste** en la sala (Leon o Grace), aunque tú sigas llevando al de la historia. Así la partida se guarda con normalidad.
-- **El cambio de tu propio personaje pasa a ser opcional:** falla en Requiem y te dejaba sin personaje. Ahora está apagado y, si falla al probarlo, el mod intenta devolverte el tuyo.
-- El mod apunta en `requiem_mp_personaje.txt` cómo funciona tu personaje por dentro, para poder arreglar el cambio.
+## Novedades de la 0.9
+- **«Multijugador» en el menú de pausa:** crea una sala, copia el código, únete o sal sin volver al menú principal.
+- **Cambio de personaje automático:** unos 20 segundos después de aparecer en el mapa pasas a ser el que elegiste (Leon o Grace). Antes se hacía demasiado pronto y fallaba.
+- **Corregido:** a veces el cuerpo del compañero no aparecía a la primera.
 
-## Comprobado en Requiem
-- Sala con código por Spacewar y por IP entre dos ordenadores, y empezar la partida juntos.
+## Comprobado en Requiem con la 0.8.1
+- Cambiar de Grace a Leon y volver, con el botón del panel.
+- Dos ordenadores en la misma partida, cada uno con el cuerpo del otro cargado.
 
-## Falta comprobar en Requiem
-- Verse el cuerpo dentro de la partida y recuperar tu personaje si falla el cambio. Haz una copia de tus partidas guardadas antes.
+## A tener en cuenta
+- Mientras no lleves al personaje de la historia, **la partida no se guarda**. Para guardar, desmarca «Cambiar mi personaje» en el panel (tecla Insert): tu compañero te seguirá viendo como el que elegiste.
+- El menú de pausa y el cambio automático aún no se han visto en el juego. Haz una copia de tus partidas guardadas antes.
