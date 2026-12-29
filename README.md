@@ -10,7 +10,7 @@ Ahora mismo permite crear una sala, entrar con un código y ver el nombre del ot
 3. Pulsa **Instalar**. También instala [REFramework](https://github.com/praydog/REFramework) desde su página oficial, si no lo tienes.
 4. Pulsa **Jugar**.
 
-Avisa cuando hay una versión nueva. No toca tus partidas guardadas.
+Avisa cuando hay una versión nueva del mod o del propio launcher, y se actualiza con un botón. No toca tus partidas guardadas.
 
 ## Jugar con un amigo
 Tenéis que estar en la misma red o usar una VPN, y llevar la misma versión del mod.
