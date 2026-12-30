@@ -6,7 +6,7 @@ import bpy, bmesh, faulthandler, importlib, numpy, os, shutil, struct, sys, temp
 
 faulthandler.enable()                                      # si Blender se cierra de golpe, dice en que linea
 
-MALLA, MATERIAL, IMAGEN = ".mesh.250925211", ".mdf2.51", 250813143
+MALLA, MATERIAL, IMAGEN, PAK = ".mesh.250925211", ".mdf2.51", 250813143, "jill_texturas.pak"
 TELA = "Set00_Boots_Metal_Mat"
 # lo de Grace que no vale para Jill -> imagen neutra del juego
 NEUTRO = {
@@ -247,50 +247,27 @@ def contar(m):
         decir("GRACE", r.materialName, "| P |", p.prop_name, "|", v)
 
 
-def casos(f, carpeta):
-    """Archivos de materiales para la prueba del panel: cada uno cambia solo una cosa respecto al _00, que carga."""
-    mdf, tex = complemento("mdf.file_re_mdf"), complemento("tex.re_tex_utils")
-    jill = {(m.materialName, t.textureType): t.texturePath for m in mdf.readMDF(f + "_09" + MATERIAL).materialList for t in m.textureList}
-
-    class SinComprimir:
-        def compress(self, *_a, **_k):
-            raise tex.GDeflateError("sin comprimir")
-
-    def lisa(nombre, color, bloques, comprimir):
-        p = numpy.empty((64, 64, 4), dtype=numpy.float32)
-        p[:] = color
-        dds = guardar(p, nombre, True, carpeta)
-        d = os.path.join(carpeta, "natives/stm/character/ch/ch02/0290/textures")
-        os.makedirs(d, exist_ok=True)
-        antes = tex.GDeflate
-        try:
-            if not comprimir:
-                tex.GDeflate = SinComprimir
-            tex.DDSToTex([dds if bloques else os.path.join(carpeta, "tmp", nombre + ".dds")], IMAGEN, os.path.join(d, "%s.tex.%d" % (nombre, IMAGEN)))
-        finally:
-            tex.GDeflate = antes
-        return "Character/ch/ch02/0290/Textures/%s.tex" % nombre
-
-    rojo = lisa("prueba_rojo", (0.8, 0, 0, 1), False, False)
-    verde = lisa("prueba_verde", (0, 0.8, 0, 1), True, True)
-    azul = lisa("prueba_azul", (0, 0, 0.8, 1), True, False)
-
-    def solo(*finales):
-        return lambda tipo, suya, nueva: nueva if nueva.endswith(finales) else suya
-
-    def lisas(ruta):
-        return lambda tipo, suya, nueva: ruta if tipo == "BaseDielectricMap" else suya
-
-    for n, elegir in (("02", lambda tipo, suya, nueva: suya if "/0290/" in nueva else nueva), ("03", lisas(rojo)), ("04", lisas(azul)), ("05", lisas(verde)),
-                      ("06", solo("_NRMR.tex")), ("07", solo("_ALBD.tex", "_ALBS.tex")), ("08", solo("_ACOT.tex", "_SCOT.tex"))):
-        a, cambiadas = mdf.readMDF(f + "_00" + MATERIAL), 0
-        for m in a.materialList:
-            for t in m.textureList:
-                r = elegir(t.textureType, t.texturePath, jill[m.materialName, t.textureType])
-                cambiadas += r != t.texturePath
-                t.texturePath = r
-        mdf.writeMDF(a, f + "_" + n + MATERIAL)
-        decir("caso", n, cambiadas, "imagenes cambiadas")
+def empaquetar(carpeta):
+    """Requiem no carga imagenes convertidas como archivos sueltos (visto): tienen que ir en un .pak. Mismo formato que el «Patch Pak» de RE Asset Library."""
+    raiz = os.path.join(carpeta, "natives/stm/character/ch/ch02/0290/textures")
+    resumen = complemento("hashing.mmh3.pymmh3").hashUTF16
+    cosas = []
+    for x in sorted(os.listdir(raiz)):
+        ruta = "natives/stm/character/ch/ch02/0290/textures/" + x
+        with open(os.path.join(raiz, x), "rb") as f:
+            cosas.append((resumen(ruta.lower()), resumen(ruta.upper()), f.read()))
+    if not cosas:
+        parar("no se ha creado ninguna imagen de Jill")
+    donde = 16 + 48 * len(cosas)
+    with open(os.path.join(carpeta, PAK), "wb") as f:
+        f.write(struct.pack("<IBBHII", 0x414B504B, 4, 0, 0, len(cosas), 0))
+        for baja, alta, datos in cosas:
+            f.write(struct.pack("<IIQQQQQ", baja, alta, donde, len(datos), len(datos), 0, 0))
+            donde += len(datos)
+        for _, _, datos in cosas:
+            f.write(datos)
+    shutil.rmtree(raiz)
+    decir("creado", PAK, donde, "bytes,", len(cosas), "imagenes")
 
 
 contados = set()
@@ -392,18 +369,14 @@ def crear(pieza, tabla, jill, carpeta):
     bpy.context.view_layer.update()
     bpy.ops.re_mesh.exportfile(filepath=f + MALLA, targetCollection=malla.name, selectedOnly=False, exportAllLODs=True, exportBlendShapes=False, rotate90=True,
                                autoSolveRepeatedUVs=True, preserveSharpEdges=True, useBlenderMaterialName=False, preserveBoneMatrices=False, exportBoundingBoxes=False)
+    bpy.ops.re_mdf.exportfile(filepath=f + "_01" + MATERIAL, targetCollection=mat.name)      # con las imagenes de Grace: el mod la usa si las de Jill no cargan
+    for nuevo, m in sorted(copias.items()):
+        pintar(m, nuevo, fuentes[nuevo], carpeta)
     bpy.ops.re_mdf.exportfile(filepath=f + "_00" + MATERIAL, targetCollection=mat.name)
-    for x in (f + MALLA, f + "_00" + MATERIAL):
+    for x in (f + MALLA, f + "_00" + MATERIAL, f + "_01" + MATERIAL):
         if not os.path.isfile(x) or os.path.getsize(x) < 1000:
             parar("no se ha creado " + os.path.basename(x) + " (mira los avisos ERROR de arriba)")
         decir("creado", os.path.basename(x), os.path.getsize(x), "bytes")
-    # shortcut: el _00 lleva las imagenes de Grace, que es lo que Requiem carga (visto); con las de Jill (_09) no carga y no se sabe por que.
-    # Cuando la prueba del panel lo aclare, el _00 vuelve a ser el de Jill
-    for nuevo, m in sorted(copias.items()):
-        pintar(m, nuevo, fuentes[nuevo], carpeta)
-    bpy.ops.re_mdf.exportfile(filepath=f + "_09" + MATERIAL, targetCollection=mat.name)
-    if pieza == "40":
-        casos(f, carpeta)
     decir("pieza %s: %d trozos, %d vertices, %d huesos que mueven, %d en total" % (pieza, len(suyas), vertices, len(usados), len(quedan)))
 
 
@@ -430,9 +403,10 @@ def principal():
     with tempfile.TemporaryDirectory() as carpeta:
         crear("40", CUERPO, jill, carpeta)
         crear("10", CABEZA, jill, carpeta)
+        empaquetar(carpeta)
         os.makedirs(os.path.join(carpeta, "reframework/data"))
         with open(os.path.join(carpeta, "reframework/data/requiem_mp_jill.txt"), "w") as f:
-            f.write("completa casos\n")                            # el mod la busca para saber que tienes a Jill
+            f.write("completa\n")                            # el mod la busca para saber que tienes a Jill
         with open(os.path.join(carpeta, "modinfo.ini"), "w") as f:
             f.write("name=Jill para Requiem Multiplayer\nversion=1\ndescription=Creada en este PC desde tu RE3. No la compartas.\nauthor=Requiem Multiplayer\n")
         with zipfile.ZipFile(destino + ".parte", "w", zipfile.ZIP_DEFLATED) as z:
@@ -442,6 +416,7 @@ def principal():
                     r = os.path.join(d, x)
                     z.write(r, "Jill/" + os.path.relpath(r, carpeta).replace(os.sep, "/"))
         os.replace(destino + ".parte", destino)
+        shutil.copyfile(os.path.join(carpeta, PAK), os.path.join(base, PAK))      # por si Fluffy no instala el .pak que va dentro del ZIP
     decir("LISTO:", destino)
     texturas(jill)                                         # al final: si una imagen cierra Blender, Jill ya esta creada
 
