@@ -2,6 +2,10 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.15
+- **Jill ya es un personaje aparte:** si la eliges en la sala, juegas con el cuerpo, los movimientos y la mochila de Grace. Su modelo todavía no está listo, así que de momento se ve a Grace.
+- **Actualizad todos:** con una versión anterior, quien elija a Jill se verá invisible.
+
 ## Nuevo en la 1.2.14
 - **Prueba de Jill con un solo botón:** prueba cuatro casos seguidos, avisa en pantalla de cuál toca y lo apunta todo. Todavía no se puede jugar con Jill.
 
