@@ -2,7 +2,9 @@
 # Uso: blender -b jill_en_grace.blend --python crear_jill.py      Necesita RE Mesh Editor 0.66.
 # Este archivo no lleva nada de los juegos: el modelo sale de los archivos de cada jugador.
 # shortcut: texturas de Grace (se veran mal) y sin brillo de ojos ni lagrimal; cambiarlo cuando la forma se vea bien en Requiem
-import bpy, os, sys, tempfile, traceback, zipfile
+import bpy, faulthandler, os, sys, tempfile, traceback, zipfile
+
+faulthandler.enable()                                      # si Blender se cierra de golpe, dice en que linea
 
 MALLA, MATERIAL = ".mesh.250925211", ".mdf2.51"
 # trozo de Jill (final del nombre) -> material nuevo, material de Grace que se copia. Sin trozo: no se usa.
@@ -31,7 +33,7 @@ lineas = []
 def decir(*t):
     t = " ".join(str(x) for x in t)
     lineas.append(t)
-    print("JILL:", t)
+    print("JILL: " + t, flush=True)
 
 
 def parar(t):
@@ -72,9 +74,11 @@ def crear(pieza, tabla, jill, carpeta):
         parar("se esperaba un solo esqueleto y hay %d" % len(esqueletos))
     viejo = esqueletos.pop()
 
+    decir("paso", pieza, "trozos")
     usados, puestos, vertices = set(), {}, 0
     for i, o in enumerate(suyas):
         nuevo, de_grace = tabla[trozo(o)]
+        decir("paso", pieza, o.name, len(o.data.vertices), "vertices,", [(x.name, x.domain, x.data_type) for x in o.data.color_attributes], [m.type for m in o.modifiers], "formas" if o.data.shape_keys else "")
         n = o.copy()
         n.data = o.data.copy()
         n.name = "Group_0_Sub_%02d__%s" % (i, nuevo)
@@ -96,6 +100,7 @@ def crear(pieza, tabla, jill, carpeta):
         puestos[nuevo] = de_grace
         vertices += len(n.data.vertices)
 
+    decir("paso", pieza, "esqueleto")
     # solo los huesos que mueven algo y los que los sujetan
     esq = viejo.copy()
     esq.data = viejo.data.copy()
@@ -115,6 +120,7 @@ def crear(pieza, tabla, jill, carpeta):
         esq.data.edit_bones.remove(b)
     bpy.ops.object.mode_set(mode="OBJECT")
 
+    decir("paso", pieza, "materiales")
     # un material propio por trozo, copiado de uno de Grace
     for i, (nuevo, de_grace) in enumerate(sorted(puestos.items())):
         origen = next((o for o in bpy.data.objects if o.get("~TYPE") == "RE_MDF_MATERIAL" and o.re_mdf_material.materialName == de_grace), None)
@@ -128,6 +134,7 @@ def crear(pieza, tabla, jill, carpeta):
     dentro = "natives/stm/character/ch/ch02/0290/%s/00/" % pieza
     os.makedirs(os.path.join(carpeta, dentro), exist_ok=True)
     f = os.path.join(carpeta, dentro, codigo)
+    decir("paso", pieza, "exportar")
     bpy.context.view_layer.update()
     bpy.ops.re_mesh.exportfile(filepath=f + MALLA, targetCollection=malla.name, selectedOnly=False, exportAllLODs=True, exportBlendShapes=False, rotate90=True,
                                autoSolveRepeatedUVs=True, preserveSharpEdges=True, useBlenderMaterialName=False, preserveBoneMatrices=False, exportBoundingBoxes=False)
@@ -147,7 +154,7 @@ def texturas(jill):
             for n in nodos:
                 if n.type == "TEX_IMAGE" and n.image:
                     ruta = bpy.path.abspath(n.image.filepath)
-                    decir("IMAGEN", trozo(o), "|", n.label or n.name, "|", ruta, "|", tuple(n.image.size), "existe" if os.path.isfile(ruta) else "NO EXISTE", "dentro del blend" if n.image.packed_file else "")
+                    decir("IMAGEN", trozo(o), "|", n.label or n.name, "|", ruta, "|", "existe" if os.path.isfile(ruta) else "NO EXISTE", "dentro del blend" if n.image.packed_file else "")
 
 
 def principal():
@@ -158,7 +165,6 @@ def principal():
     jill = bpy.data.collections.get("Jill_en_Grace") or parar("no encuentro la coleccion Jill_en_Grace")
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
-    texturas(jill)
     with tempfile.TemporaryDirectory() as carpeta:
         crear("40", CUERPO, jill, carpeta)
         crear("10", CABEZA, jill, carpeta)
@@ -174,6 +180,7 @@ def principal():
                     z.write(r, "Jill/" + os.path.relpath(r, carpeta).replace(os.sep, "/"))
         os.replace(destino + ".parte", destino)
     decir("LISTO:", destino)
+    texturas(jill)                                         # al final: si una imagen cierra Blender, Jill ya esta creada
 
 
 try:
