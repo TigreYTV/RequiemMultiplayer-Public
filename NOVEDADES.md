@@ -2,6 +2,12 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.28
+- **Personajes nuevos (en pruebas): Zeno y el Hound Wolf Squad** (Umber Eyes, Canine, Lobo, Night Howl y Tundra). Son modelos que ya trae Requiem: no hay que crear ni descargar nada más.
+- Sustituyen a Jill, Chris y Carlos, que ya no salen en la sala. No hace falta volver a crear a Jill.
+- Se mueven como Leon, y Tundra como Grace. Zeno copia los gestos de la cara de Leon. En las cinemáticas siguen saliendo Leon o Grace.
+- **Esquiva (en pruebas), solo para Tundra:** pulsa V para dar un paso rápido hacia donde andas, o hacia atrás si estás quieto. Durante un instante no recibes golpes. Aún no tiene animación propia ni funciona con mando.
+
 ## Nuevo en la 1.2.26
 - **Jill con su propio esqueleto (en pruebas):** deja de usar el de Grace. Brazos, piernas, espalda, hombros y manos tienen las medidas de RE3, y su cuerpo es el original, sin deformar.
 - Sus movimientos de RE3 ya no se adaptan al cuerpo de Grace: manos, cabeza y pies van donde los pone RE3.
