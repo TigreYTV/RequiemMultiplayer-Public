@@ -2,7 +2,7 @@
 # Uso: blender -b jill_en_grace.blend --python crear_jill.py      Necesita RE Mesh Editor 0.66.
 # Este archivo no lleva nada de los juegos: el modelo sale de los archivos de cada jugador.
 # shortcut: ojos con material de tela (sin brillo ni profundidad) y sin lagrimal; cambiarlo cuando se vean en Requiem
-import bpy, bmesh, faulthandler, importlib, numpy, os, shutil, sys, tempfile, traceback, zipfile
+import bpy, bmesh, faulthandler, importlib, numpy, os, shutil, struct, sys, tempfile, traceback, zipfile
 
 faulthandler.enable()                                      # si Blender se cierra de golpe, dice en que linea
 
@@ -11,6 +11,7 @@ TELA = "Set00_Boots_Metal_Mat"
 # lo de Grace que no vale para Jill -> imagen neutra del juego
 NEUTRO = {
     "DetailMap": "MaterialShader/Textures/NullGray_MSK4.tex",
+    "WetMap": "VFX/Texture/MaterialTexture/Character/20_material_WetMask_000_00_MSK4.tex",
     "DetailMask": "systems/rendering/NullWhite.tex",
     "DetailAlbedoMap": "systems/rendering/NullGray.tex",
     "FixBloodMask": "systems/rendering/NullBlack.tex",
@@ -62,6 +63,9 @@ def sin_ventanas():
         if hasattr(a.preferences, "showConsole"):
             a.preferences.showConsole = False
             decir("consola del complemento apagada")
+    if os.name == "nt":                                    # la parte de Windows que usa el compresor de imagenes
+        import ctypes
+        ctypes.windll.ole32.CoInitializeEx(None, 0)
     for nombre, m in list(sys.modules.items()):
         if nombre.endswith(".blender_re_mesh"):
             m.showREMeshErrorWindow = lambda _c, _a, errores: decir("el complemento no puede exportar:", "; ".join(
@@ -118,16 +122,27 @@ def leer(imagen):
 
 
 def guardar(p, nombre, color, carpeta):
-    """Pixeles -> .tex de Requiem. BC3 porque BC7 sin tarjeta grafica tarda muchisimo."""
-    tga = os.path.join(carpeta, "tmp", nombre + ".tga")
-    os.makedirs(os.path.dirname(tga), exist_ok=True)
+    """Pixeles -> DDS comprimido. BC3 porque BC7 sin tarjeta grafica tarda muchisimo.
+    Las copias pequenas se hacen aqui: el compresor usa para eso una parte de Windows que Blender sin ventana no arranca."""
+    dds = os.path.join(carpeta, "tmp", nombre + ".dds")
+    os.makedirs(os.path.join(carpeta, "tmp", "hecho"), exist_ok=True)
     alto, ancho = p.shape[:2]
-    with open(tga, "wb") as f:
-        f.write(bytes([0, 0, 2] + [0] * 9) + ancho.to_bytes(2, "little") + alto.to_bytes(2, "little") + bytes([32, 8]))
-        f.write((numpy.clip(p[:, :, [2, 1, 0, 3]], 0, 1) * 255 + 0.5).astype(numpy.uint8).tobytes())
+    niveles = [numpy.clip(p[::-1], 0, 1)]                  # Blender guarda de abajo arriba
+    while max(niveles[-1].shape[:2]) > 1:
+        a = niveles[-1]
+        if a.shape[0] > 1:
+            a = (a[0::2][:a.shape[0] // 2] + a[1::2][:a.shape[0] // 2]) / 2
+        if a.shape[1] > 1:
+            a = (a[:, 0::2][:, :a.shape[1] // 2] + a[:, 1::2][:, :a.shape[1] // 2]) / 2
+        niveles.append(a)
+    with open(dds, "wb") as f:
+        f.write(b"DDS " + struct.pack("<7I", 124, 0x2100F, alto, ancho, ancho * 4, 1, len(niveles)) + bytes(44))
+        f.write(struct.pack("<2I4s5I", 32, 4, b"DX10", 0, 0, 0, 0, 0) + struct.pack("<5I", 0x401008, 0, 0, 0, 0))
+        f.write(struct.pack("<5I", 29 if color else 28, 3, 0, 1, 0))
+        for a in niveles:
+            f.write((a * 255 + 0.5).astype(numpy.uint8).tobytes())
     # directo: ImageListToDDS descarga el compresor con hilos aun en marcha y eso cierra Blender
-    complemento("ddsconv.directx.texconv").Texconv().convert_to_dds(tga, "BC3_UNORM_SRGB" if color else "BC3_UNORM", out=os.path.dirname(tga), verbose=False)
-    return tga[:-4] + ".dds"
+    return complemento("ddsconv.directx.texconv").Texconv().convert_to_dds(dds, "BC3_UNORM_SRGB" if color else "BC3_UNORM", out=os.path.join(carpeta, "tmp", "hecho"), verbose=False)
 
 
 hechas = {}
@@ -199,7 +214,10 @@ def pintar(m, nombre, suyas, carpeta):
     for t in m.re_mdf_material.textureBindingList_items:
         if t.textureType in propias:
             fuente, forma, sufijo = propias[t.textureType]
-            t.path = textura(fuente, suyas[fuente], forma, sufijo, nombre, carpeta)
+            try:
+                t.path = textura(fuente, suyas[fuente], forma, sufijo, nombre, carpeta)
+            except Exception as e:                         # mejor Jill con un color mal que sin Jill
+                decir("OJO:", nombre, sufijo, "no se pudo convertir:", str(e).strip())
         elif t.textureType in NEUTRO and ("/ch02/0200/" in t.path.lower() or tela and t.textureType == "DetailMap"):
             t.path = NEUTRO[t.textureType]
         elif "/ch02/0200/" in t.path.lower():
@@ -310,10 +328,7 @@ def crear(pieza, tabla, jill, carpeta):
         m.name = "Material %02d (%s)" % (i, nuevo)
         m.re_mdf_material.materialName = nuevo
         m.re_mdf_material["tela"] = de_grace == TELA
-        try:
-            pintar(m, nuevo, fuentes[nuevo], carpeta)
-        except Exception as e:                             # mejor Jill con un color mal que sin Jill
-            decir("OJO:", nuevo, "sin todas sus imagenes:", e)
+        pintar(m, nuevo, fuentes[nuevo], carpeta)
         mat.objects.link(m)
 
     dentro = "natives/stm/character/ch/ch02/0290/%s/00/" % pieza
