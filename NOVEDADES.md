@@ -2,6 +2,11 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.21
+- **Jill se mueve como en RE3 (en pruebas):** postura quieta, andar, correr, girarse, y lo mismo con la pistola en la mano. Cada jugador crea los movimientos desde sus propios juegos con `animar_jill.py`.
+- Sin esos archivos, o si algo falla, Jill se sigue moviendo como Grace. En las cinemáticas, también.
+- Agacharse, apuntar, disparar, esquivar, los agarres y las puertas siguen siendo los de Grace. La cara de Jill todavía no se mueve.
+
 ## Nuevo en la 1.2.20
 - **Jill carga antes y sin cuadros:** sus archivos se piden ya en la sala, y no se la ve hasta que está lista.
 - Si sus texturas no cargan, el mod lo recuerda y no repite la espera en cada capítulo.
