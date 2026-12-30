@@ -12,6 +12,8 @@ TELA = "Set00_Boots_Metal_Mat"
 NEUTRO = {
     "DetailMap": "MaterialShader/Textures/NullGray_MSK4.tex",
     "WetMap": "VFX/Texture/MaterialTexture/Character/20_material_WetMask_000_00_MSK4.tex",
+    "AlphaCavityOcclusionTranslucentMap": "systems/rendering/NullWhite.tex",
+    "SSSCavityOcclusionTranslucentMap": "systems/rendering/NullWhite.tex",
     "DetailMask": "systems/rendering/NullWhite.tex",
     "DetailAlbedoMap": "systems/rendering/NullGray.tex",
     "FixBloodMask": "systems/rendering/NullBlack.tex",
@@ -197,8 +199,13 @@ def pintar(m, nombre, suyas, carpeta):
         propias["BaseDielectricMap"] = (color, {"BaseMetalMap": canales(0, 1, 2, -4), "BaseDielectricMap": None}.get(color, canales(0, 1, 2, None)), "ALBD")
         propias["BaseShiftMap"] = (color, None if color == "BaseShiftMap" else canales(0, 1, 2, None), "ALBS")
         propias["SecondaryBaseColorMap"] = propias["BaseShiftMap"]
-    if "NormalRoughnessMap" in suyas:
-        propias["NormalRoughnessMap"] = ("NormalRoughnessMap", None, "NRMR")
+    relieve = next((k for k in ("NormalRoughnessMap", "NormalMap") if k in suyas), None)
+    if relieve:
+        propias["NormalRoughnessMap"] = (relieve, None, "NRMR")
+    for i in "123":                                        # las arrugas de Grace al gesticular: Jill lleva siempre su cara
+        for hueco, de in (("WrinkleDiffuseMap", "BaseDielectricMap"), ("WrinkleNormalMap", "NormalRoughnessMap")):
+            if de in propias:
+                propias[hueco + i] = propias[de]
     if mascara:
         cavidad = 3 if mascara == "AlphaTranslucentOcclusionCavityMap" else None
         acot = None if mascara == "AlphaCavityOcclusionTranslucentMap" else canales(0, cavidad, 2, 1)
