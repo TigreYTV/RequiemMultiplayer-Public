@@ -2,6 +2,10 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.18
+- **Jill:** de momento sale con las texturas de Grace, que son las que el juego carga. Hay que volver a crearla.
+- El botón «Jill (en pruebas)» del panel mide qué texturas acepta Requiem, para poder ponerle las suyas.
+
 ## Nuevo en la 1.2.17
 - **Jill, arreglo de la 1.2.16:** su modelo no llegaba a cargar y se quedaba Grace. Ahora se vuelve a poner hasta que carga, y mientras se ve a Grace.
 - Si solo falla su cabeza, se ve el cuerpo de Jill con la cabeza de Grace.

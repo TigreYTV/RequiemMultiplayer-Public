@@ -247,6 +247,52 @@ def contar(m):
         decir("GRACE", r.materialName, "| P |", p.prop_name, "|", v)
 
 
+def casos(f, carpeta):
+    """Archivos de materiales para la prueba del panel: cada uno cambia solo una cosa respecto al _00, que carga."""
+    mdf, tex = complemento("mdf.file_re_mdf"), complemento("tex.re_tex_utils")
+    jill = {(m.materialName, t.textureType): t.texturePath for m in mdf.readMDF(f + "_09" + MATERIAL).materialList for t in m.textureList}
+
+    class SinComprimir:
+        def compress(self, *_a, **_k):
+            raise tex.GDeflateError("sin comprimir")
+
+    def lisa(nombre, color, bloques, comprimir):
+        p = numpy.empty((64, 64, 4), dtype=numpy.float32)
+        p[:] = color
+        dds = guardar(p, nombre, True, carpeta)
+        d = os.path.join(carpeta, "natives/stm/character/ch/ch02/0290/textures")
+        os.makedirs(d, exist_ok=True)
+        antes = tex.GDeflate
+        try:
+            if not comprimir:
+                tex.GDeflate = SinComprimir
+            tex.DDSToTex([dds if bloques else os.path.join(carpeta, "tmp", nombre + ".dds")], IMAGEN, os.path.join(d, "%s.tex.%d" % (nombre, IMAGEN)))
+        finally:
+            tex.GDeflate = antes
+        return "Character/ch/ch02/0290/Textures/%s.tex" % nombre
+
+    rojo = lisa("prueba_rojo", (0.8, 0, 0, 1), False, False)
+    verde = lisa("prueba_verde", (0, 0.8, 0, 1), True, True)
+    azul = lisa("prueba_azul", (0, 0, 0.8, 1), True, False)
+
+    def solo(*finales):
+        return lambda tipo, suya, nueva: nueva if nueva.endswith(finales) else suya
+
+    def lisas(ruta):
+        return lambda tipo, suya, nueva: ruta if tipo == "BaseDielectricMap" else suya
+
+    for n, elegir in (("02", lambda tipo, suya, nueva: suya if "/0290/" in nueva else nueva), ("03", lisas(rojo)), ("04", lisas(azul)), ("05", lisas(verde)),
+                      ("06", solo("_NRMR.tex")), ("07", solo("_ALBD.tex", "_ALBS.tex")), ("08", solo("_ACOT.tex", "_SCOT.tex"))):
+        a, cambiadas = mdf.readMDF(f + "_00" + MATERIAL), 0
+        for m in a.materialList:
+            for t in m.textureList:
+                r = elegir(t.textureType, t.texturePath, jill[m.materialName, t.textureType])
+                cambiadas += r != t.texturePath
+                t.texturePath = r
+        mdf.writeMDF(a, f + "_" + n + MATERIAL)
+        decir("caso", n, cambiadas, "imagenes cambiadas")
+
+
 contados = set()
 
 
@@ -324,6 +370,7 @@ def crear(pieza, tabla, jill, carpeta):
 
     decir("paso", pieza, "materiales")
     # un material propio por trozo, copiado de uno de Grace
+    copias = {}
     for i, (nuevo, de_grace) in enumerate(sorted(puestos.items())):
         origen = next((o for o in bpy.data.objects if o.get("~TYPE") == "RE_MDF_MATERIAL" and o.re_mdf_material.materialName == de_grace), None)
         if not origen:
@@ -335,8 +382,8 @@ def crear(pieza, tabla, jill, carpeta):
         m.name = "Material %02d (%s)" % (i, nuevo)
         m.re_mdf_material.materialName = nuevo
         m.re_mdf_material["tela"] = de_grace == TELA
-        pintar(m, nuevo, fuentes[nuevo], carpeta)
         mat.objects.link(m)
+        copias[nuevo] = m
 
     dentro = "natives/stm/character/ch/ch02/0290/%s/00/" % pieza
     os.makedirs(os.path.join(carpeta, dentro), exist_ok=True)
@@ -350,6 +397,13 @@ def crear(pieza, tabla, jill, carpeta):
         if not os.path.isfile(x) or os.path.getsize(x) < 1000:
             parar("no se ha creado " + os.path.basename(x) + " (mira los avisos ERROR de arriba)")
         decir("creado", os.path.basename(x), os.path.getsize(x), "bytes")
+    # shortcut: el _00 lleva las imagenes de Grace, que es lo que Requiem carga (visto); con las de Jill (_09) no carga y no se sabe por que.
+    # Cuando la prueba del panel lo aclare, el _00 vuelve a ser el de Jill
+    for nuevo, m in sorted(copias.items()):
+        pintar(m, nuevo, fuentes[nuevo], carpeta)
+    bpy.ops.re_mdf.exportfile(filepath=f + "_09" + MATERIAL, targetCollection=mat.name)
+    if pieza == "40":
+        casos(f, carpeta)
     decir("pieza %s: %d trozos, %d vertices, %d huesos que mueven, %d en total" % (pieza, len(suyas), vertices, len(usados), len(quedan)))
 
 
@@ -378,7 +432,7 @@ def principal():
         crear("10", CABEZA, jill, carpeta)
         os.makedirs(os.path.join(carpeta, "reframework/data"))
         with open(os.path.join(carpeta, "reframework/data/requiem_mp_jill.txt"), "w") as f:
-            f.write("completa\n")                            # el mod la busca para saber que tienes a Jill
+            f.write("completa casos\n")                            # el mod la busca para saber que tienes a Jill
         with open(os.path.join(carpeta, "modinfo.ini"), "w") as f:
             f.write("name=Jill para Requiem Multiplayer\nversion=1\ndescription=Creada en este PC desde tu RE3. No la compartas.\nauthor=Requiem Multiplayer\n")
         with zipfile.ZipFile(destino + ".parte", "w", zipfile.ZIP_DEFLATED) as z:
