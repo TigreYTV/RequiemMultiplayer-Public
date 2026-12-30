@@ -2,6 +2,11 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.25
+- **La cara de Jill en los agarrones (en pruebas):** aprieta los ojos, enseña los dientes, forcejea con la boca abierta y grita en cada mordisco. En cuanto la sueltan, se le pasa.
+- Si a Jill le falta su cara, o es de una versión anterior, ahora sale un aviso abajo en la pantalla.
+- Hay que volver a crear a Jill.
+
 ## Nuevo en la 1.2.24
 - **Jill (en pruebas):** al empezar a caminar o correr y al parar, las piernas ya no dan un salto.
 - El registro apunta qué movimientos usa el juego, para preparar la patada, la esquiva, la motosierra y los agarrones de Jill.

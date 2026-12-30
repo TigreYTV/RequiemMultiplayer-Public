@@ -43,13 +43,14 @@ GOLPES = {
     "requiem": (JUEGOS["requiem"][0], [
         [L + "motbank/ch0100.motbank.4"], ["natives/stm/character/ch/ch01/ch01.refskel.8"]] + [
         [G + "motlist/ch0200_" + n + ".motlist.1047"] for n in ("attack", "damage", "damage_add", "other", "other_add", "knife00h")] + [
+        [G + "facial/motlist/ch0200_10_face_" + n + ".motlist.1047"] for n in ("grapplecommon", "damage", "attack", "dead")] + [
         [L + "motlist/ch0100_" + n + ".motlist.1047"] for n in (
             "attack", "damage", "other", "otherchainsaw", "otherchainsaw_add", "chainsaw00h", "chainsaw00m", "chainsaw00m_add", "chainsaw00damage")] + [
         [P + "cp_a%s/cp_a%s00/userdata/cp_a%s00%s.user.3" % (q, q, q, n)] for q in "01" for n in ("attackconfiguration", "attackhit")] + [
         [Z % (n, n)] for n in ("0002", "0010", "0015", "0016", "0035", "0036", "0045", "0046", "0050", "0055", "0060")]),
     "re3": ("RE3", [[J + "list/" + n + ".motlist." + v for v in ("524", "99")] for n in (
         "cmn/base_cmn_damg", "cmn/cmn_damg", "cmn/base_cmn_ract", "mle/base_mle_hold", "mle/mle_hold_01")] + [
-        [E + n + ".motlist." + v for v in ("524", "99")] for n in ("em0000_es_pl_bite", "em0000_pl_male")]),
+        [E + n + ".motlist." + v for v in ("524", "99")] for n in ("em0000_es_pl_bite", "em0000_pl_male", "em0000_es_pl20_facial", "em0000_pl20_facial")]),
 }
 
 

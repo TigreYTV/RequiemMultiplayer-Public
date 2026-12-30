@@ -2,6 +2,8 @@
 # Todo sale de TU RE3; aqui no va nada de los juegos. Necesita sacar_animaciones.py y animar_jill.py al lado.
 import json
 import os
+import re
+import struct
 import tempfile
 
 import bpy
@@ -26,6 +28,106 @@ def del_juego():
         return dict(saca.sacar("re3"))
     finally:
         saca.JUEGOS.update(viejo)
+
+
+# El agarron: la agonia de Grace en Requiem. Cada hueso de Jill se mueve como los de Grace de SU zona
+GRACE = ["natives/stm/character/ch/ch02/0200/10/00/ch0200_10_00.mesh.250925211", "natives/stm/animation/ch/ch02/ch0200/facial/motlist/ch0200_10_face_emotion.motlist.1047"]
+CALMA, AGONIA, FUERZA = 0, 300, 1.3
+ZONAS = [(r"eyelid_0", r"UprLdEdge|UprLdCorner"), (r"eyelid_upper", r"UprLd_0|EyeFold"), (r"eyelid_lower_U", r"LwrLdEdge|LwrLdCorner"),
+         (r"eyelid_(lower_0|bottom)", r"LwrLd_0|EyeBag"), (r"EyeCorner", r"LdCornerOut|CrowFeet"), (r"eyebrow|eyeblow", r"Brow_0|BrowSack|NoseBridge$"),
+         (r"forehead", r"Forehead|Temple|Brow_0"), (r"upperlip", r"UprLp_|UprLpSide|UprLpCorner|LipCorner_03"), (r"lowerlip", r"LwrLp_|LwrLpSide|LwrLpCorner|LipCorner_03"),
+         (r"mouth_(lower|bottom)", r"LwrLpOut|LwrLp_03|LwrLpSide_03|Chin_01"), (r"mouth_0", r"UprLpOut|UprLp_03|NoseBase|MouthCornerOut"),
+         (r"chin_(bottom|M)|jaw_middle", r"Chin|JawLine_03"), (r"jaw_back", r"UnderChin|NeckLine|JawLine"), (r"[Nn]asolabialfold", r"NasoFold|NasoBulge|MouthCornerOut|CheekIn|LpOut"),
+         (r"cheek|chin_(middle|upper)", r"Cheek|NasoBulge|EyeBag|Masseter|ChinSide|JawLine_0[23]"), (r"nose", r"Nose|Nostril|CheekIn_02")]
+PARES = {"eyelid_00": "UprLdCornerIn_01", "eyelid_01": "UprLdEdge_01", "eyelid_02": "UprLdEdge_02", "eyelid_03": "UprLdEdge_03", "eyelid_04": "UprLdCornerOut",
+         "eyelid_lower_U_02": "LwrLdEdge_02", "eyelid_lower_U_01": "LwrLdEdge_01", "eyebrow_bottom_00": "Brow_01", "eyebrow_bottom_01": "Brow_02", "eyebrow_bottom_02": "Brow_03",
+         "eyebrow_bottom_03": "Brow_04", "upperlip_top_M": "C_UprLp_03", "lowerlip_bottom_M": "C_LwrLp_03", "upperlip_bottom": "LipCorner_03", "upperlip_top_01": "UprLp_03",
+         "lowerlip_bottom_01": "LwrLp_03", "chin_M": "C_Chin_01", "mouth_bottom_M": "C_LwrLpOut", "mouth_00": "UprLpOut_01", "nose_lower_04": "Nostril_P", "jaw_middle_02": "JawLine_03",
+         "jaw_back_00": "UnderChin", "forehead_middle_02": "Forehead_03", "cheek_upper_04": "CrowFeet_02", "cheek_lower_02": "CheekBone_P", "chin_middle_02": "Cheek_02",
+         "jointEyeLeft": "L_Eye", "jointEyeRight": "R_Eye"}
+
+
+def de_grace():
+    """Su cabeza y sus gestos, de tu Requiem"""
+    viejo = dict(saca.JUEGOS)
+    saca.JUEGOS["requiem"] = (viejo["requiem"][0], [[r] for r in GRACE])
+    try:
+        d = list(saca.sacar("requiem"))
+    finally:
+        saca.JUEGOS.update(viejo)
+    return [next(x for r, x in d if r.endswith(g)) for g in GRACE]
+
+
+def huesos_malla(d):
+    """{hueso: matriz} de un .mesh de Requiem. RE Mesh Editor no abre la cabeza de Grace"""
+    q = struct.unpack_from("<17Q", d, 32)
+    for i, s in enumerate(q[:14]):
+        if 160 < s < len(d) - 64:
+            n, _, cero, cab, loc, mun = struct.unpack_from("<IIQQQQ", d, s)
+            if cero == 0 and 0 < n < 2000 and s < cab < loc < len(d) and mun - loc == 64 * n:
+                break
+    else:
+        raise ValueError("no entiendo la cabeza de Grace")
+    texto = lambda k: (lambda o: d[o:d.index(b"\0", o)].decode("ascii"))(struct.unpack_from("<Q", d, q[i + 4] + 8 * k)[0])
+    W = np.frombuffer(d, "<f4", 16 * n, mun).reshape(-1, 4, 4).transpose(0, 2, 1).astype(float)
+    return {texto(k): W[j] for j, k in enumerate(struct.unpack_from("<%dH" % n, d, q[i + 2]))}
+
+
+def lado(n):
+    return "L" if n.startswith("L_") or n.endswith("_L") else "R" if n.startswith("R_") or n.endswith("_R") else "C"
+
+
+def reparto(G, J):
+    """De {hueso: sitio} de Grace y de Jill, {hueso de Jill: [(hueso de Grace, cuanto)]}"""
+    P = [(a, b) if a in J else (a + "_" + l, l + "_" + b) for a, b in PARES.items() for l in ("L" if a in J else "LR")]
+    a, b = np.array([G[y] for _, y in P]), np.array([J[x] for x, _ in P])
+    H = np.concatenate([a, np.ones((len(a), 1))], 1)
+    X = np.linalg.solve(np.block([[np.linalg.norm(a[:, None] - a[None], axis=-1) - np.eye(len(a)) * .002, H], [H.T, np.zeros((4, 4))]]), np.concatenate([b, np.zeros((4, 3))]))
+    g = {n: np.concatenate([np.linalg.norm(p - a, axis=1), p, [1]]) @ X for n, p in G.items()}
+    r = {}
+    for j, p in J.items():
+        z = next((y for x, y in ZONAS if re.match(x, j)), None)
+        c = sorted((np.linalg.norm(g[n] - p), n) for n in g if z and re.search(z, n) and (lado(n) == lado(j) or "C" in (lado(n), lado(j))))[:4]
+        w = [1 / (x + .0015) ** 2 for x, _ in c]
+        r[j] = [(n, k / sum(w)) for k, (_, n) in zip(w, c)]
+    return {j: c for j, c in r.items() if c}
+
+
+def agonia(W, padre, todos, s):
+    """La de Grace, en los huesos de Jill: como los demas gestos, cada 4 fotogramas"""
+    malla, lista = de_grace()
+    E, L = huesos_malla(malla), A.Lista(lista)
+    cabeza = np.linalg.inv(E["Head_0"])
+    hijos = {b["n"]: b["h"] for b in L.huesos}
+    usa = set(E) & set(hijos)
+    G = {n: (cabeza @ E[n])[:3, 3] for n in usa if n.startswith(("L_", "R_", "C_")) and np.abs((cabeza @ E[n])[:3, 3]).max() < .14}
+    J = {n: (W[n][:3, 3] - W["head"][:3, 3]) * s for n in todos}
+    quien = reparto(G, J)
+    falta = [m for m in (CALMA, AGONIA) if not L.mot(m)]
+    if falta or len(quien) < 150:
+        raise ValueError("no trae la agonia (%s, %d huesos)" % (falta, len(quien)))
+    m = L.mot(AGONIA)
+    T = np.arange(0, min(m["fr"], 1200) + .01, 4)
+    cero = np.zeros((1, 3))
+    mov = lambda m, n, T: A.muestrear(m["c"][hijos[n]]["t"], T, 0) if "t" in m["c"].get(hijos[n], {}) else cero
+    # sus pistas dicen cuanto se aparta cada hueso, con los ejes de la cabeza; su calma es el cero
+    quieta = {n: mov(L.mot(CALMA), n, np.arange(0, L.mot(CALMA)["fr"], 10.)).mean(0) for n in G}
+    D = {}
+    for j, c in quien.items():
+        d = sum(k * (mov(m, n, T) - quieta[n]) for n, k in c) * FUERZA + np.zeros((len(T), 3))
+        if j.startswith("eyelid"):                         # el parpado resbala sobre el ojo, no lo atraviesa
+            o = J["jointEyeLeft" if j.endswith("_L") else "jointEyeRight"]
+            p = J[j] + d - o
+            d = o + p * np.maximum(1, np.linalg.norm(J[j] - o) / np.linalg.norm(p, axis=1, keepdims=True)) - J[j]
+        D[j] = d / s
+    x = np.zeros((len(T), len(todos), 7))
+    for i in range(len(T)):
+        V = dict(W)
+        for j, d in D.items():
+            V[j] = W[j].copy()
+            V[j][:3, 3] += d[i]
+        x[i] = local(V, padre, todos)
+    return m, x
 
 
 def es_cara(n):
@@ -272,25 +374,28 @@ def gestos(cara, decir):
     partes = {"parpado": p1, "parpado_medio": parte(parpado(W, .5)) - p1 / 2, "boca": parte(boca(W, 7)),
               "mirar_x": parte(mirar(W, ry(np.radians(10)))), "mirar_y": parte(mirar(W, rx(np.radians(8))))}
     tiras = {}
-    for nombre, d in cara["gestos"].items():
-        if not d:
+    for nombre, d in list(cara["gestos"].items()) + [("agarre", None)]:
+        if not d and nombre != "agarre":
             decir("CARA: tu RE3 no tiene el gesto", nombre)
             continue
         try:
-            L = A.Lista(d)
-            decir("CARA:", nombre, "|", ", ".join("%s %d" % (m["n"], m["fr"]) for m in (L.mot(i) for i in dict.fromkeys(L.id)) if m))
-            m = elegir(L, nombre == "golpe")
-            H = {n: numero(n) for n in todos}
-            if not m or sum(h in m["c"] for h in H.values()) < 20:
-                raise ValueError("no trae los huesos de la cara")
-            T = np.arange(0, min(m["fr"], 1200) + .01, 4)
-            x = np.repeat(x0[None], len(T), 0)
-            for i, n in enumerate(todos):
-                e = m["c"].get(H[n], {})
-                if "t" in e:
-                    x[:, i, :3] = A.muestrear(e["t"], T, 0)
-                if "r" in e:
-                    x[:, i, 3:] = A.muestrear(e["r"], T, 1)
+            if nombre == "agarre":
+                m, x = agonia(W, padre, todos, s)
+            else:
+                L = A.Lista(d)
+                decir("CARA:", nombre, "|", ", ".join("%s %d" % (m["n"], m["fr"]) for m in (L.mot(i) for i in dict.fromkeys(L.id)) if m))
+                m = elegir(L, nombre == "golpe")
+                H = {n: numero(n) for n in todos}
+                if not m or sum(h in m["c"] for h in H.values()) < 20:
+                    raise ValueError("no trae los huesos de la cara")
+                T = np.arange(0, min(m["fr"], 1200) + .01, 4)
+                x = np.repeat(x0[None], len(T), 0)
+                for i, n in enumerate(todos):
+                    e = m["c"].get(H[n], {})
+                    if "t" in e:
+                        x[:, i, :3] = A.muestrear(e["t"], T, 0)
+                    if "r" in e:
+                        x[:, i, 3:] = A.muestrear(e["r"], T, 1)
             x = iguala(x, x0) - x0
             x[..., :3] *= s
             if np.abs(x[..., :3]).max() > .03:
@@ -315,7 +420,7 @@ def gestos(cara, decir):
         X = np.concatenate(list(tiras.values())).reshape(-1, len(todos) * 7)
         peso = np.tile([1000] * 3 + [30] * 4, len(todos))
         _, d, V = np.linalg.svd(X * peso, full_matrices=False)
-        k = min(12, int((np.cumsum(d ** 2) < .995 * (d ** 2).sum()).sum()) + 1)
+        k = min(24, int((np.cumsum(d ** 2) < .9995 * (d ** 2).sum()).sum()) + 1)
         for i in range(k):
             partes["f%d" % (i + 1)] = (V[i] / peso).reshape(-1, 7)
         for n, x in tiras.items():
