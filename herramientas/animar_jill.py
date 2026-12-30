@@ -207,6 +207,19 @@ class Adaptador:
         for m,a in SIGUE.items():
             if m in n: q=mul(N[a][1],inv(G0[a][1])); N[m]=(N[a][0]+rot(q,G0[m][0]-G0[a][0]),mul(q,G0[m][1]))
         return N
+    def funde(s,H,G0,a,b,w):
+        """De la postura a (w=0) a la b (w=1), hueso a hueso respecto a su padre: nada se estira"""
+        N={}; w=w[:,None]
+        for h in H:
+            m=h['n']
+            if h['pa']<0: N[m]=G0[m]; continue
+            if m in SIGUE: continue
+            pm=H[h['pa']]['n']; l=[(rot(inv(x[pm][1]),x[m][0]-x[pm][0]),mul(inv(x[pm][1]),x[m][1])) for x in(a,b)]
+            q=np.where((l[0][1]*l[1][1]).sum(1,keepdims=True)<0,-l[1][1],l[1][1]); pp,pq=N[pm]
+            N[m]=(pp+rot(pq,l[0][0]*(1-w)+l[1][0]*w),mul(pq,norm(l[0][1]*(1-w)+q*w)))
+        for m,x in SIGUE.items():
+            if m in G0: q=mul(N[x][1],inv(G0[x][1])); N[m]=(N[x][0]+rot(q,G0[m][0]-G0[x][0]),mul(q,G0[m][1]))
+        return N
     def ik(s,N,a,b,c,meta):
         A,B,C=N[a][0],N[b][0],N[c][0]; l1=np.linalg.norm(B-A,axis=1); l2=np.linalg.norm(C-B,axis=1); D=meta-A; d=np.linalg.norm(D,axis=1); u=D/d[:,None]; d=np.minimum(d,(l1+l2)*.9995)
         x=(l1**2-l2**2+d**2)/(2*d); h=np.sqrt(np.clip(l1**2-x**2,0,None)); k=B-A; k=k-(k*u).sum(1,keepdims=True)*u
@@ -333,7 +346,7 @@ def cuadros(F,cada=2):
 def convertir(nombre,dG,dJ,bg,bj,decir=print):
     A=Adaptador(bg,bj); LG=Lista(dG); J=Jill([Lista(d) for d in dJ]); H=LG.huesos; S=Salida(LG); pistola=nombre.startswith('Handgun'); hechos=[]; vistos=set()
     reposo=Reposo(J,QUIETA[nombre]); LI,mi=J.de(160)
-    fases={}
+    fases={}; avances={}
     def en_grace(g,T): return globales(H,g,T)
     for ident in LG.id:
         g=LG.mot(ident)
@@ -350,11 +363,11 @@ def convertir(nombre,dG,dJ,bg,bj,decir=print):
             if not J.de(k): continue
             paso,D,v,f,salto=J.bucle(k); F=int(g['fr']); g1=sin_avance(en_grace(g,np.arange(F))); r=en_grace(g,np.array([0.,F]))['root'][0]; vg=(r[1]-r[0])/F*60; d=v/np.linalg.norm(v)
             a=(g1['L_Leg_Ankle'][0]-g1['R_Leg_Ankle'][0])@d; n=ciclos(a); fg=fase(a,n); k2=float(np.linalg.norm(vg)*(F/n)/(np.linalg.norm(v)*D)); des=(fg-f)/(2*np.pi)
-            fases[ident]=lambda t,F=F,n=n,des=des:t/F*n+des
+            fases[ident]=lambda t,F=F,n=n,des=des:t/F*n+des; avances[ident]=(d,k2)
             N=A.pose(H,G,paso(fases[ident](T)),(d,k2),juntas=pistola); decir('  %s %d <- Jill %d: %d pasos, zancada x%.2f, costura %.3f'%(nombre,ident,k,n,k2,salto))
         if N is None: continue
         S.poner(g,H,N,T); vistos.add(g['o']); hechos.append(ident)
-    # empezar, parar y girar: piernas de Grace, espalda, cabeza y brazos de Jill
+    # empezar, parar y girar: piernas de Grace (menos donde enlazan con el andar de Jill), espalda, cabeza y brazos de Jill
     for ident in LG.id:
         g=LG.mot(ident)
         if not g or g['o'] in vistos: continue
@@ -375,7 +388,9 @@ def convertir(nombre,dG,dJ,bg,bj,decir=print):
             e=sum(np.linalg.norm(B[h][0]-x[h][0],axis=1) for h in('L_Leg_Ankle','R_Leg_Ankle','L_Leg_Lower','R_Leg_Lower')); f0=float(np.argmin(e))
             paso=J.bucle(ANDAR.get(bu,231))[0]; anda=paso(fases[bu](f0+(T-F if ident in EMPIEZA else T)))
             w=suave((T-5)/(F*.6)) if ident in EMPIEZA else 1-suave(T/(F*.45)); j=mezcla(j,anda,w)
-        N=A.arriba(H,G,j,juntas=pistola); S.poner(g,H,N,T); vistos.add(g['o']); hechos.append(ident)
+        N=A.arriba(H,G,j,juntas=pistola)
+        if bu: N=A.funde(H,G,N,A.pose(H,G,anda,avances[bu],juntas=pistola),suave((T-F+45)/45) if ident in EMPIEZA else 1-suave(T/45))      # donde toca el bucle, todo el cuerpo es el del bucle
+        S.poner(g,H,N,T); vistos.add(g['o']); hechos.append(ident)
     S.fin(); S.b+=bytes(16)
     return bytes(S.b),hechos
 

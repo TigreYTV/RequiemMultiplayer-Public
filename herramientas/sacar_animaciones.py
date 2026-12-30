@@ -1,10 +1,11 @@
 # Saca de TU RE3 y TU Requiem las animaciones para adaptar las de Jill. Solo lee los juegos; escribe C:\RE9\jill_anim_N.zip.
-# Uso: blender.exe -b --python sacar_animaciones.py
+# Uso: blender.exe -b --python sacar_animaciones.py            (con "-- golpes" al final: patadas, motosierra, parry y mordiscos, en jill_golpes_N.zip)
 # Formato .pak: gracias a REE.PAK.Tool (Ekey) y RE Asset Library (NSA Cloud).
 import glob
 import os
 import re
 import struct
+import sys
 import zipfile
 import zlib
 
@@ -32,6 +33,23 @@ JUEGOS = {
             "cmn/base_cmn_move", "cmn/cmn_move", "cmn/cmn_move_sttension", "cmn/cmn_move_stcombat", "cmn/cmn_move_cncaution",
             "cmn/cmn_move_cndanger", "cmn/base_cmn_hold", "cmn/cmn_hold", "cmn/cmn_ract", "hdg/base_hdg_move", "hdg/base_hdg_hold",
             "hdg/hdg_hold_01", "hdg/hdg_finger_01", "hdg/hdg_move_cnfine_stnormal_01", "hdg/hdg_move_cnfine_stcombat_01")]),
+}
+
+L = "natives/stm/animation/ch/ch01/ch0100/"
+Z = "natives/stm/animation/ch/ch40/ch4000/grapple/ch4000g%s/motlist/ch4000g%s_pl.motlist.1047"
+P = "natives/stm/gameassets/character/characterprefab/"
+E = "natives/stm/escape/character/enemy/em0000/animation/list/pl/"
+GOLPES = {
+    "requiem": (JUEGOS["requiem"][0], [
+        [L + "motbank/ch0100.motbank.4"], ["natives/stm/character/ch/ch01/ch01.refskel.8"]] + [
+        [G + "motlist/ch0200_" + n + ".motlist.1047"] for n in ("attack", "damage", "damage_add", "other", "other_add", "knife00h")] + [
+        [L + "motlist/ch0100_" + n + ".motlist.1047"] for n in (
+            "attack", "damage", "other", "otherchainsaw", "otherchainsaw_add", "chainsaw00h", "chainsaw00m", "chainsaw00m_add", "chainsaw00damage")] + [
+        [P + "cp_a%s/cp_a%s00/userdata/cp_a%s00%s.user.3" % (q, q, q, n)] for q in "01" for n in ("attackconfiguration", "attackhit")] + [
+        [Z % (n, n)] for n in ("0002", "0010", "0015", "0016", "0035", "0036", "0045", "0046", "0050", "0055", "0060")]),
+    "re3": ("RE3", [[J + "list/" + n + ".motlist." + v for v in ("524", "99")] for n in (
+        "cmn/base_cmn_damg", "cmn/cmn_damg", "cmn/base_cmn_ract", "mle/base_mle_hold", "mle/mle_hold_01")] + [
+        [E + n + ".motlist." + v for v in ("524", "99")] for n in ("em0000_es_pl_bite", "em0000_pl_male")]),
 }
 
 
@@ -154,9 +172,11 @@ def sacar(juego):
             print("ANIM: FALLO", r.rsplit("/", 1)[1], repr(e))
 
 
-def main():
+def main(juegos=JUEGOS, nombre="jill_anim"):
+    global JUEGOS
+    JUEGOS = juegos
     os.makedirs(SALIDA, exist_ok=True)
-    for v in glob.glob(os.path.join(SALIDA, "jill_anim_*.zip")):
+    for v in glob.glob(os.path.join(SALIDA, nombre + "_*.zip")):
         os.remove(v)
     z, n, bien = None, 0, 0
     for juego in JUEGOS:
@@ -166,17 +186,17 @@ def main():
                 if z:
                     z.close()
                 n, lleno = n + 1, 0
-                z = zipfile.ZipFile(os.path.join(SALIDA, "jill_anim_%d.zip" % n), "w", zipfile.ZIP_DEFLATED)
+                z = zipfile.ZipFile(os.path.join(SALIDA, "%s_%d.zip" % (nombre, n)), "w", zipfile.ZIP_DEFLATED)
             z.writestr(ruta, d)
             lleno += hueco
             bien += 1
     if z:
         z.close()
     for i in range(1, n + 1):
-        p = os.path.join(SALIDA, "jill_anim_%d.zip" % i)
+        p = os.path.join(SALIDA, "%s_%d.zip" % (nombre, i))
         print("ANIM: creado %s (%.1f MB)" % (p, os.path.getsize(p) / 1048576))
     print("ANIM: %s, %d de %d archivos" % ("LISTO" if bien else "FALLO", bien, sum(len(l) for _, l in JUEGOS.values())))
 
 
 if __name__ == "__main__":
-    main()
+    main(GOLPES, "jill_golpes") if "golpes" in sys.argv else main()

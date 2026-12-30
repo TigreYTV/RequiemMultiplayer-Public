@@ -2,6 +2,11 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.24
+- **Jill (en pruebas):** al empezar a caminar o correr y al parar, las piernas ya no dan un salto.
+- El registro apunta qué movimientos usa el juego, para preparar la patada, la esquiva, la motosierra y los agarrones de Jill.
+- Hay que volver a crear sus movimientos.
+
 ## Nuevo en la 1.2.23
 - **Jill, más natural (en pruebas):** al estar quieta respira, cambia el peso, cruza los brazos y se mueve como en RE3, en vez de quedarse como una foto. También con la pistola, en tensión y malherida.
 - Al girarse mueve la cabeza y los brazos como en RE3, y al parar enlaza mejor con la postura quieta.
