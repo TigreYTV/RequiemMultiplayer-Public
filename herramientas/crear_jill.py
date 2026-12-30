@@ -479,6 +479,17 @@ def mirar_ojos(jill, carpeta):
     decir("materiales de ojos en el .blend:", sorted({o.re_mdf_material.materialName for o in bpy.data.objects if o.get("~TYPE") == "RE_MDF_MATERIAL" and "eye" in o.re_mdf_material.materialName.lower()}))
 
 
+def con_cara(jill):
+    """Los huesos de la cara, de tu RE3. Si no se puede, Jill sale igual con la cara quieta."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import cara_jill
+        return cara_jill, cara_jill.poner(jill, trozo, decir)
+    except Exception as e:
+        traceback.print_exc()
+        decir("CARA: FALLO, se queda quieta:", e)
+
+
 def principal():
     base = os.path.dirname(bpy.data.filepath)
     destino = os.path.join(base, "jill_personaje.zip")
@@ -490,12 +501,22 @@ def principal():
         bpy.ops.object.mode_set(mode="OBJECT")
     with tempfile.TemporaryDirectory() as carpeta:
         crear("40", CUERPO, jill, carpeta)
+        cara, gestos = con_cara(jill), None
         crear("10", CABEZA, jill, carpeta)
+        if cara:
+            try:
+                malla = os.path.join(carpeta, "natives/stm/character/ch/ch02/0290/10/00/ch0290_10_00" + MALLA)
+                gestos = cara[0].comprobar(malla, complemento("mesh.file_re_mesh").readREMesh, cara[0].gestos(cara[1], decir), decir)
+            except Exception as e:
+                traceback.print_exc()
+                decir("CARA: FALLO, se queda quieta:", e)
         mirar_ojos(jill, carpeta)
         empaquetar(carpeta)
         os.makedirs(os.path.join(carpeta, "reframework/data"))
         with open(os.path.join(carpeta, "reframework/data/requiem_mp_jill.txt"), "w") as f:
             f.write("completa\n")                            # el mod la busca para saber que tienes a Jill
+        with open(os.path.join(carpeta, "reframework/data/requiem_mp_jill_cara.json"), "w") as f:
+            f.write(gestos or "{}")                          # vacio: tapa el de una Jill anterior
         with open(os.path.join(carpeta, "modinfo.ini"), "w") as f:
             f.write("name=Jill para Requiem Multiplayer\nversion=1\ndescription=Creada en este PC desde tu RE3. No la compartas.\nauthor=Requiem Multiplayer\n")
         with zipfile.ZipFile(destino + ".parte", "w", zipfile.ZIP_DEFLATED) as z:

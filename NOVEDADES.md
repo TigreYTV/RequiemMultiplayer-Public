@@ -2,6 +2,11 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.22
+- **La cara de Jill se mueve (en pruebas):** parpadea, mueve los ojos y gesticula con sus propios huesos de RE3. Cambia si hay enemigos cerca, si le hacen daño o si está malherida.
+- Si Grace habla mientras juegas, Jill abre la boca. La Jill de un compañero parpadea y gesticula, pero no copia lo que dice.
+- Hay que volver a crear a Jill para tener la cara nueva. Sin eso, o si algo falla, se queda quieta como antes. En las cinemáticas sigue saliendo Grace.
+
 ## Nuevo en la 1.2.21
 - **Jill se mueve como en RE3 (en pruebas):** postura quieta, andar, correr, girarse, y lo mismo con la pistola en la mano. Cada jugador crea los movimientos desde sus propios juegos con `animar_jill.py`.
 - Sin esos archivos, o si algo falla, Jill se sigue moviendo como Grace. En las cinemáticas, también.
