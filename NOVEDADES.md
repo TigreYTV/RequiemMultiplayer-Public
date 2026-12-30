@@ -2,6 +2,13 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.11
+**Todavía no se ha visto dentro de Requiem. Haz antes una copia de tus partidas guardadas: esta versión cambia mochilas.**
+- **HUNK tiene su propia mochila:** la primera vez en cada partida empieza con lo suyo y nada de Leon. Después conserva lo que coja y gaste.
+- **La mochila de Leon no se pierde:** tu partida guardada lleva siempre la de Leon. Si dejas de ser HUNK a mitad, vuelve a cargar tu partida para recuperarla: el mod te avisa.
+- **Si nadie juega con Grace:** los demás pueden coger sus cosas y usar sus llaves. Con Grace en la sala, todo sigue como antes.
+- Por ahora, las mejoras de las armas de HUNK no se conservan al volver a cargar.
+
 ## Nuevo en la 1.2.10
 **Todavía no se ha visto dentro de Requiem.**
 - **HUNK se ve a sí mismo:** en la 1.2.9 el jugador se veía invisible en su propia pantalla.
