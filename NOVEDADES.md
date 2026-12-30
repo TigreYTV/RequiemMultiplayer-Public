@@ -2,6 +2,13 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.29 (launcher 1.4.0)
+- **Importar personaje (en pruebas):** botón **Personajes** del launcher. Eliges el ZIP o la carpeta de un personaje que ya tengas preparado para Requiem, el launcher mira quién es y lo añade a la sala. **Quitar** borra solo lo suyo.
+- Lo ves tú y quien tenga importado el suyo; los demás ven a Leon o a Grace. El mod no trae esos modelos ni los envía de un PC a otro.
+- Rechaza lo que traiga programas o cambie otras partes del juego. Aun así, importa solo personajes de quien te fíes.
+- **Personaje nuevo (en pruebas): Sherry**, con un modelo que ya trae Requiem. Se mueve como Grace y puede esquivar con V.
+- El launcher ve las versiones nuevas en cosa de un minuto, en vez de cinco.
+
 ## Nuevo en la 1.2.28
 - **Personajes nuevos (en pruebas): Zeno y el Hound Wolf Squad** (Umber Eyes, Canine, Lobo, Night Howl y Tundra). Son modelos que ya trae Requiem: no hay que crear ni descargar nada más.
 - Sustituyen a Jill, Chris y Carlos, que ya no salen en la sala. No hace falta volver a crear a Jill.
