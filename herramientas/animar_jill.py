@@ -221,7 +221,8 @@ class Adaptador:
 
 # ---- que movimiento de Jill va en cada uno de Grace
 ANDAR={2200:197,2201:194,2202:190,2203:191,2204:197,2205:198,2206:190,2207:191,2250:190,2251:190,2252:190}
-GIROS=[310,311,312,313,314,315,390,391]
+GIROS={310:170,311:171,312:172,313:173,314:174,315:175,390:165,391:167}
+QUIETA=dict(GeneralM=(160,161),GeneralP=(160,161),GeneralS=(160,),GeneralD=(160,),Handgun10M=(160,))      # seguidas y en bucle
 EMPIEZA={2000+i:2200+i for i in range(8)}; EMPIEZA.update({2020+i:2200+i for i in range(8)})
 EMPIEZA.update({i:2202 for i in(2050,2051,2052,2055,2056,2057)}); EMPIEZA.update({i:5102 for i in(5000,5001,5002,5005,5006,5007)})
 ACABA={2500+i:2200+i for i in range(8)}; ACABA.update({2520+i:2200+i for i in range(8)}); ACABA.update({5500:5102,5505:5102})
@@ -243,6 +244,9 @@ def mezcla(a,b,w):
     return r
 def sin_avance(R):
     I=inv(R['root'][1]); p=R['root'][0]; return {k:(rot(I,v[0]-p),mul(I,v[1])) for k,v in R.items()}
+def vuelta(R):
+    """Grados girados desde el principio, siempre creciendo"""
+    f=rot(R['root'][1],np.array([0,0,1.])); y=np.degrees(np.unwrap(np.arctan2(f[:,0],f[:,2]))); return np.maximum.accumulate(np.abs(y-y[0]))+np.arange(len(y))*1e-6
 def suave(x): x=np.clip(x,0,1); return x*x*(3-2*x)
 
 
@@ -268,6 +272,25 @@ class Jill:
         x=paso(np.arange(64)/64); s.hecho[i]=(paso,D,v,fase((x['l_leg_ankle'][0]-x['r_leg_ankle'][0])@d,1),mejor[0]); return s.hecho[i]
 
 
+class Reposo:
+    """Jill quieta, viva: sus posturas de RE3 seguidas. Se repite cada s.F fotogramas y empieza y acaba en la misma postura"""
+    def __init__(s,J,cuales):
+        s.p=[]; s.F=0.
+        for i in cuales:
+            x=J.de(i)
+            if x: s.p.append((x[0],x[1],s.F)); s.F+=x[1]['fr']
+    def parte(s,k,t): L,m,_=s.p[k%len(s.p)]; return sin_avance(globales(L.huesos,m,np.mod(t,m['fr'])))
+    def __call__(s,T):
+        T=np.mod(np.asarray(T,float),s.F); r=None
+        for k,(L,m,a) in enumerate(s.p):
+            x=s.parte(k,T-a)
+            if len(s.p)==1: return x
+            w=((T>=a)&(T<a+m['fr'])).astype(float)         # cada una, en su rato; los ultimos 40 fotogramas se funden con la siguiente
+            fin=(k+1)%len(s.p); y=s.parte(fin,T-a-m['fr']); f=suave((T-(a+m['fr']-40))/40)*w; x=mezcla(x,y,f)
+            r=x if r is None else mezcla(r,x,w)
+        return r
+
+
 class Salida:
     """Copia de una lista de Grace a la que se le anaden pistas al final; los archivos usan distancias desde cada movimiento."""
     def __init__(s,L): s.L=L; s.b=bytearray(L.d); s.ya={}
@@ -282,6 +305,7 @@ class Salida:
         while len(s.b)%4: s.b.append(0)
         fd=len(s.b)-o; s.b+=np.asarray(x[:,:3],'<f4').tobytes()
         return struct.pack('<IiIII',(4 if corto else 2)<<20|(0xC0<<12|274 if rota else 242),len(x),fi,fd,0)
+    def dura(s,m,F): struct.pack_into('<f',s.b,m['o']+96,F); struct.pack_into('<f',s.b,m['o']+108,F)
     def poner(s,m,H,N,T):
         """N: globales nuevas en los fotogramas T"""
         o=m['o']
@@ -302,22 +326,25 @@ class Salida:
             z=s.fin()-o; s.b+=b''.join(bl); s.b[e['cab']+2]=nuevo; struct.pack_into('<I',s.b,e['cab']+8,z)
 
 
-def cuadros(F):
-    F=int(F); T=np.arange(0,F+1,2); return (np.r_[T,F] if T[-1]!=F else T).astype(float)
+def cuadros(F,cada=2):
+    F=int(F); T=np.arange(0,F+1,cada); return (np.r_[T,F] if T[-1]!=F else T).astype(float)
 
 
 def convertir(nombre,dG,dJ,bg,bj,decir=print):
     A=Adaptador(bg,bj); LG=Lista(dG); J=Jill([Lista(d) for d in dJ]); H=LG.huesos; S=Salida(LG); pistola=nombre.startswith('Handgun'); hechos=[]; vistos=set()
-    LI,mi=J.de(160); quieta=lambda n:sin_avance(globales(LI.huesos,mi,np.zeros(n)))
+    reposo=Reposo(J,QUIETA[nombre]); LI,mi=J.de(160)
     fases={}
     def en_grace(g,T): return globales(H,g,T)
     for ident in LG.id:
         g=LG.mot(ident)
         if not g or g['o'] in vistos: continue
-        T=cuadros(g['fr']); G=en_grace(g,T); N=None; av=None
-        if ident==1 or ident==0:
-            j=quieta(len(T)) if ident==1 else mezcla(quieta(len(T)),sin_avance(globales(LI.huesos,mi,np.minimum(T,mi['fr']))),suave(T/20)*suave((g['fr']-T)/40))
-            N=A.pose(H,G,j,juntas=pistola)
+        T=cuadros(g['fr']); G=en_grace(g,T); N=None
+        if ident==1:                                       # el de Requiem dura un fotograma: se alarga a lo que dura el reposo de Jill
+            T=cuadros(reposo.F,4); G=en_grace(g,T*0); N=A.pose(H,G,reposo(T),juntas=pistola); S.dura(g,reposo.F)
+            decir('  %s quieta: %.0f s'%(nombre,reposo.F/60))
+        elif ident==0:                                     # otro rato de su reposo, que empieza y acaba en la postura de siempre
+            F=g['fr']; t0=max(0,(mi['fr']-F)/2); x=sin_avance(globales(LI.huesos,mi,np.mod(t0+T,mi['fr'])))
+            N=A.pose(H,G,mezcla(reposo(np.where(T<F/2,T,T-F)),x,suave(T/40)*suave((F-T)/40)),juntas=pistola)
         elif ident in ANDAR or ident==5102 or (ident in(5110,5115) and nombre!='Handgun10M'):
             k=ANDAR.get(ident,231)
             if not J.de(k): continue
@@ -333,7 +360,16 @@ def convertir(nombre,dG,dJ,bg,bj,decir=print):
         if not g or g['o'] in vistos: continue
         bu=EMPIEZA.get(ident) or ACABA.get(ident)
         if ident not in GIROS and (not bu or bu not in fases): continue
-        T=cuadros(g['fr']); G=en_grace(g,T); j=quieta(len(T))
+        T=cuadros(g['fr']); G=en_grace(g,T); F=g['fr']; j=reposo(T if ident in EMPIEZA else T-F)      # al acabar enlaza con el principio del reposo
+        k=GIROS.get(ident); gi=J.de(k) if k else None
+        if gi:
+            fj=gi[1]['fr']; giro=lambda t:sin_avance(globales(gi[0].huesos,gi[1],np.clip(t,0,fj)))
+            if ident>=390: x=giro(T/F*fj); j=mezcla(x,giro(T*0),suave((T-F+15)/15))      # girar sin parar: en bucle
+            else:                                          # Jill gira a la vez que los pies de Grace, y luego vuelve al reposo
+                a=np.arange(int(F)+1.); yg=vuelta(en_grace(g,a)); yj=vuelta(globales(gi[0].huesos,gi[1],np.arange(int(fj)+1.))); fin=0
+                if yj[-1]>10 and yg[-1]>10: fin=float(np.argmax(yg>=yg[-1]*.98)); hasta=float(np.argmax(yj>=yj[-1]*.98)); tj=np.where(T<fin,np.interp(np.interp(T,a,yg)/yg[-1]*yj[-1],yj,np.arange(len(yj))),hasta+T-fin)
+                else: tj=T
+                x=giro(tj); m=.5 if yj[-1]>135 else 0; j=mezcla(x,j,m+(1-m)*suave((T-fin-15)/35))      # media vuelta: Grace la da mucho mas rapido, la cabeza a medias
         if bu:
             F=g['fr']; lb=LG.mot(bu); FB=int(lb['fr']); B=sin_avance(en_grace(lb,np.arange(FB))); x=sin_avance(en_grace(g,np.array([F if ident in EMPIEZA else 0.])))
             e=sum(np.linalg.norm(B[h][0]-x[h][0],axis=1) for h in('L_Leg_Ankle','R_Leg_Ankle','L_Leg_Lower','R_Leg_Lower')); f0=float(np.argmin(e))
