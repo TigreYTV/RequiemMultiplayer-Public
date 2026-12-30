@@ -490,6 +490,17 @@ def con_cara(jill):
         decir("CARA: FALLO, se queda quieta:", e)
 
 
+def con_cuerpo(jill):
+    """Su esqueleto y su cuerpo de RE3. Si no se puede, Jill sale como hasta ahora, sobre el de Grace."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import cuerpo_jill
+        cuerpo_jill.poner(jill, trozo, decir)
+    except Exception as e:
+        traceback.print_exc()
+        decir("CUERPO: FALLO, sigue con la forma de Grace:", e)
+
+
 def principal():
     base = os.path.dirname(bpy.data.filepath)
     destino = os.path.join(base, "jill_personaje.zip")
@@ -500,6 +511,7 @@ def principal():
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
     with tempfile.TemporaryDirectory() as carpeta:
+        con_cuerpo(jill)
         crear("40", CUERPO, jill, carpeta)
         cara, gestos = con_cara(jill), None
         crear("10", CABEZA, jill, carpeta)

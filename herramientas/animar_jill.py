@@ -160,7 +160,6 @@ class Adaptador:
             s.C[g+'_Arm_Hand']=deM(B@A.T)
         a=lambda b,x,y:b[x][0]-b[y][0]
         s.pie=a(bg,'L_Leg_Ankle','L_Leg_Toes')-a(bj,'l_leg_ankle','l_leg_ball'); s.pie[0]=0; s.pie[1]+=bg['L_Leg_Toes'][0][1]-bj['l_leg_ball'][0][1]
-        s.cad=(bg['L_Leg_Upper'][0][1]-bj['l_leg_femur'][0][1])
     def pose(s,H,G0,J,avance=None,juntas=False):
         """H huesos de Grace, G0 globales de Grace en cada fotograma, J globales de Jill (mismos fotogramas). Devuelve globales nuevas."""
         rj=J['root']; rg=G0['root']; I=inv(rj[1])
@@ -168,7 +167,7 @@ class Adaptador:
         n={b['n']:b for b in H}; pad=lambda x:H[n[x]['pa']]['n'] if n[x]['pa']>=0 else None
         loc={b['n']:(rot(inv(G0[pad(b['n'])][1]),G0[b['n']][0]-G0[pad(b['n'])][0]),mul(inv(G0[pad(b['n'])][1]),G0[b['n']][1])) if pad(b['n']) else G0[b['n']] for b in H}
         N={'root':(np.zeros_like(rg[0]),np.tile([0,0,0,1.],(len(rg[0]),1)))}
-        q=mul(Q['hips'],s.C['Hip']); medio=(P['l_leg_femur']+P['r_leg_femur'])/2; medio=medio+[0,s.cad,0]
+        q=mul(Q['hips'],s.C['Hip']); medio=(P['l_leg_femur']+P['r_leg_femur'])/2
         eje=(loc['L_Leg_Upper'][0]+loc['R_Leg_Upper'][0])/2; N['Hip']=(medio-rot(q,eje),q)
         pies={}
         for g,j in LADOS:
@@ -230,6 +229,49 @@ class Adaptador:
         def giro(v,w):
             v=v/np.linalg.norm(v,axis=1,keepdims=True); w=w/np.linalg.norm(w,axis=1,keepdims=True); return norm(np.c_[np.cross(v,w),1+(v*w).sum(1)])
         N[a]=(A,mul(giro(B-A,B2-A),N[a][1])); N[b]=(B2,mul(giro(C-B,C2-B2),N[b][1])); N[c]=(C2,N[c][1])
+
+
+# ---- el esqueleto de Jill, con los nombres de hueso que Requiem busca (armas, puertas y camara van por nombre)
+DEDOS={'Thumb':('thumb',0),'Index':('index',0),'Middle':('middle',0),'Ring':('ring',1),'Pinky':('little',1)}
+def de_jill(d):
+    """Su cabeza, donde la ponen su modelo y todos sus movimientos: el archivo del esqueleto la tiene 1,2 cm mas arriba"""
+    return base(con_medidas(esqueleto(d),{'head':np.array([0,.06659,-.00364])}))
+def medidas(E,bg,bj):
+    """{hueso: sitio respecto a su padre} con las medidas de RE3. Los giros de reposo siguen siendo los de Requiem, o sus movimientos saldrian torcidos"""
+    A=Adaptador(bg,bj); r={}
+    en=lambda pg,j,a:rot(inv(mul(bj[a][1],A.C[pg])),bj[j][0]-bj[a][0])
+    # la cadera se queda a la altura de la de Grace: asi los movimientos que aun son suyos no hunden a Jill en el suelo
+    hip=np.array([0,bg['Hip'][0][1],bj['l_leg_femur'][0][2]+bg['Hip'][0][2]-bg['L_Leg_Upper'][0][2]]); qh=inv(bg['Hip'][1]); r['Hip']=hip
+    for h in('Spine_0','L_Leg_Upper','R_Leg_Upper'): r[h]=rot(qh,bj[PARES[h]][0]-hip)
+    for n,pa,t,q in E:
+        if pa<0 or n in r or n not in PARES: continue
+        p=E[pa][0]
+        if n[1:]=='_Leg_Foot': continue
+        if p in PARES and n[1:]!='_Leg_Toes': r[n]=en(p,PARES[n],PARES[p])
+        if n[1:] in('_Arm_Lower','_Arm_Hand','_Leg_Lower','_Leg_Ankle'): r[n]=t/np.linalg.norm(t)*np.linalg.norm(r[n])      # a lo largo del hueso, como en Requiem
+    for g,j in LADOS:                                      # RE3 no tiene el hueso del empeine: a la altura del suelo de Jill, debajo de su tobillo
+        T,P,D=bg[g+'_Leg_Toes'][0],bg[g+'_Leg_Foot'][0],bg[g+'_Leg_Ankle']; a,b=bj[j+'_leg_ankle'][0],bj[j+'_leg_ball'][0]
+        pie=a+[0,b[1]-a[1]+P[1]-T[1],0]; r[g+'_Leg_Foot']=rot(inv(D[1]),pie-a); r[g+'_Leg_Toes']=rot(inv(bg[g+'_Leg_Foot'][1]),b-pie)
+        w=inv(mul(bj[j+'_arm_wrist'][1],A.C[g+'_Arm_Hand']))
+        for d,(x,k) in DEDOS.items():
+            f=[bj['%s_hand_%s_%d'%(j,x,k+i)][0] for i in range(3)]; m=[g+'_Hand_%sF_%d'%(d,i) for i in(1,2,3)]
+            for i in(0,1,2):
+                e=next(e for e in E if e[0]==m[i])
+                if i: r[m[i]]=e[2]/np.linalg.norm(e[2])*np.linalg.norm(f[i]-f[i-1])
+                elif E[e[1]][0]==g+'_Arm_Hand': r[m[0]]=rot(w,f[0]-bj[j+'_arm_wrist'][0])
+                else:                                      # cuelga de la palma, que se queda donde esta en Grace
+                    c=next(x for x in E if x[0]==g+'_Hand_Palm'); r[m[0]]=rot(inv(c[3]),rot(w,f[0]-bj[j+'_arm_wrist'][0])-c[2])
+    # con los giros de Requiem la pierna queda algo menos estirada: lo que le falta para pisar el suelo
+    b=base(con_medidas(E,r)); falta=np.array([0,b['L_Leg_Toes'][0][1]-bj['l_leg_ball'][0][1],0])
+    for h in('Spine_0','L_Leg_Upper','R_Leg_Upper'): r[h]=r[h]-rot(qh,falta)
+    return r
+def con_medidas(E,M): return [(n,pa,M.get(n,t),q) for n,pa,t,q in E]
+def refskel(d,M):
+    """El mismo archivo de Requiem con las medidas de Jill"""
+    b=bytearray(d); o=U('<Q',d,16)[0]
+    for i,(n,pa,t,q) in enumerate(esqueleto(d)):
+        if n in M: struct.pack_into('<3f',b,o+64*i+32,*M[n])
+    return bytes(b)
 
 
 # ---- que movimiento de Jill va en cada uno de Grace
@@ -343,8 +385,17 @@ def cuadros(F,cada=2):
     F=int(F); T=np.arange(0,F+1,cada); return (np.r_[T,F] if T[-1]!=F else T).astype(float)
 
 
-def convertir(nombre,dG,dJ,bg,bj,decir=print):
-    A=Adaptador(bg,bj); LG=Lista(dG); J=Jill([Lista(d) for d in dJ]); H=LG.huesos; S=Salida(LG); pistola=nombre.startswith('Handgun'); hechos=[]; vistos=set()
+def con_huesos(L,M):
+    """La lista de Grace sobre el esqueleto de Jill: los movimientos solo giran brazos y piernas, el largo lo pone el esqueleto"""
+    d=bytearray(L.d)
+    for o in L.of:
+        b=U('<Q',d,o+16)[0] if o and d[o+4:o+8]==b'mot ' else 0
+        if not b or U('<Q',d,o+b+8)[0]>500: continue        # sin tabla propia: ese dato apunta al movimiento siguiente
+        for i,h in enumerate(huesos(L.d,o,o+b)):
+            if h['n'] in M: struct.pack_into('<3f',d,o+U('<Q',d,o+b)[0]+80*i+32,*M[h['n']])
+    return Lista(bytes(d))
+def convertir(nombre,dG,dJ,bg,bj,M,decir=print):
+    A=Adaptador(bg,bj); LG=con_huesos(Lista(dG),M); J=Jill([Lista(d) for d in dJ]); H=LG.huesos; S=Salida(LG); pistola=nombre.startswith('Handgun'); hechos=[]; vistos=set()
     reposo=Reposo(J,QUIETA[nombre]); LI,mi=J.de(160)
     fases={}; avances={}
     def en_grace(g,T): return globales(H,g,T)
@@ -434,19 +485,21 @@ def main():
     def falta(r):
         if r.lower() not in d: print('ANIM: FALLO, falta',r); sys.exit(1)
         return d[r.lower()]
-    bg=base(esqueleto(falta('requiem/natives/stm/character/ch/ch02/ch02.refskel.8')))
+    dR=falta('requiem/natives/stm/character/ch/ch02/ch02.refskel.8'); E=esqueleto(dR)
     v='524' if J+'cmn/base_cmn_move.motlist.524' in d else '99'
     if v=='99': print('ANIM: FALLO, tu RE3 es la version sin trazado de rayos y todavia no la se leer'); sys.exit(1)
-    bj=base(esqueleto(falta('re3/natives/stm/escape/character/player/common/joint/female_joint.fbxskel.4')))
-    fuera={}
+    bj=de_jill(falta('re3/natives/stm/escape/character/player/common/joint/female_joint.fbxskel.4'))
+    M=medidas(E,base(E),bj); bg=base(con_medidas(E,M))
+    fuera={'motbank/ch0290.refskel.8':refskel(dR,M)}         # al lado de sus movimientos: se quita con ellos
     quienes={(RUTA%n).lower():nueva(RUTA%n) for n in MOTS}
     for n,lj in MOTS.items():
-        b,h=convertir(n,falta(G+'motlist/ch0200_'+n+'.motlist.1047'),[falta(J+x+'.motlist.'+v) for x in lj],bg,bj)
+        b,h=convertir(n,falta(G+'motlist/ch0200_'+n+'.motlist.1047'),[falta(J+x+'.motlist.'+v) for x in lj],bg,bj,M)
         b=renombrar(b,[U('<Q',b,40)[0]],quienes); fuera['motlist/ch0290_'+n.lower()+'.motlist.1047']=b; Lista(b)
         print('ANIM: %s, %d movimientos de Jill, %.1f MB'%(n,len(h),len(b)/1048576),flush=True)
     b=falta(G+'motbank/ch0200.motbank.4'); o=U('<Q',b,16)[0]; b=renombrar(b,[U('<Q',b,o+24*i)[0] for i in range(U('<I',b,40)[0])],quienes); fuera['motbank/ch0290.motbank.4']=b
     juego=os.environ.get('JILL_DESTINO') or saca.carpeta_juego(saca.JUEGOS['requiem'][0]); marca=os.path.join(juego,'reframework','data','requiem_mp_jill_anim.txt')
-    if os.path.isfile(marca): os.remove(marca)
+    for x in(marca,os.path.join(os.path.dirname(marca),'requiem_mp_jill_huesos_probando.txt')):      # esqueleto nuevo: se vuelve a intentar
+        if os.path.isfile(x): os.remove(x)
     raiz=os.path.join(juego,*nueva(saca.G).strip('/').split('/'))
     for r,b in fuera.items():
         p=os.path.join(raiz,*r.split('/')); os.makedirs(os.path.dirname(p),exist_ok=True)
@@ -455,7 +508,9 @@ def main():
         with open(os.path.join(raiz,*r.split('/')),'rb') as f:
             if f.read()!=b: print('ANIM: FALLO, no se ha guardado bien',r); sys.exit(1)
     os.makedirs(os.path.dirname(marca),exist_ok=True)
-    with open(marca,'w') as f: f.write('completa\n')         # el mod la busca para saber que estan todos
+    import json
+    with open(os.path.join(os.path.dirname(marca),'requiem_mp_jill_huesos.json'),'w') as f: json.dump({n:[round(float(x),6) for x in v] for n,v in M.items() if n!='Hip'},f)
+    with open(marca,'w') as f: f.write('completa huesos\n')         # el mod la busca para saber que estan todos
     print('ANIM: LISTO, %d archivos en %s'%(len(fuera),raiz),flush=True)
     try: cara(saca)
     except Exception as e: print('ANIM: AVISO, sin los archivos de la cara:',repr(e))

@@ -2,6 +2,12 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.26
+- **Jill con su propio esqueleto (en pruebas):** deja de usar el de Grace. Brazos, piernas, espalda, hombros y manos tienen las medidas de RE3, y su cuerpo es el original, sin deformar.
+- Sus movimientos de RE3 ya no se adaptan al cuerpo de Grace: manos, cabeza y pies van donde los pone RE3.
+- Si Requiem no admite el esqueleto nuevo, el mod coloca sus medidas hueso a hueso. En las cinemáticas sigue saliendo Grace.
+- Hay que volver a crear a Jill y sus movimientos. Agacharse, apuntar, disparar, la patada, la esquiva y los agarrones siguen usando los movimientos de Grace.
+
 ## Nuevo en la 1.2.25
 - **La cara de Jill en los agarrones (en pruebas):** aprieta los ojos, enseña los dientes, forcejea con la boca abierta y grita en cada mordisco. En cuanto la sueltan, se le pasa.
 - Si a Jill le falta su cara, o es de una versión anterior, ahora sale un aviso abajo en la pantalla.
