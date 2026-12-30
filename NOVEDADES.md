@@ -2,6 +2,12 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.20
+- **Jill carga antes y sin cuadros:** sus archivos se piden ya en la sala, y no se la ve hasta que está lista.
+- Si sus texturas no cargan, el mod lo recuerda y no repite la espera en cada capítulo.
+- Si a un compañero no le carga Jill, ve a Grace en su lugar.
+- Al crear a Jill: ojos, pelo, piel, cara y ropa con materiales limpios de Requiem, sin restos de Grace, y siempre con las imágenes que se ven en tu Blender. Hay que volver a crearla.
+
 ## Nuevo en la 1.2.19
 - **Jill con sus propias texturas:** ahora van dentro de un paquete `.pak`, porque Requiem no carga imágenes sueltas. Hay que volver a crearla.
 - Si sus texturas no cargan, Jill sale con las de Grace en vez de desaparecer.

@@ -1,7 +1,7 @@
 # Saca a Jill de un .blend (Jill ya colocada sobre el esqueleto de Grace) y crea el ZIP para Fluffy. No guarda ni cambia el .blend.
 # Uso: blender -b jill_en_grace.blend --python crear_jill.py      Necesita RE Mesh Editor 0.66.
 # Este archivo no lleva nada de los juegos: el modelo sale de los archivos de cada jugador.
-# shortcut: ojos con material de tela (sin brillo ni profundidad) y sin lagrimal; cambiarlo cuando se vean en Requiem
+# shortcut: ojos lisos con la imagen de la cara, sin cornea ni lagrimal; pasar al material de ojos de Requiem si no convencen
 import bpy, bmesh, faulthandler, importlib, numpy, os, shutil, struct, sys, tempfile, traceback, zipfile
 
 faulthandler.enable()                                      # si Blender se cierra de golpe, dice en que linea
@@ -41,6 +41,19 @@ CABEZA = {
     "pl2001_Eyes_In_Mat": ("Jill_Eye_Mat", TELA),
     "pl2001_Eyelash_Mat": ("Jill_Eyelash_Mat", "Eyelash_Mat"),
     "pl2005_Hair_Mat": ("Jill_Hair_Mat", "Set00_Hair_Mat"),
+}
+# material de Jill -> modelo de material de RE9 (carpeta Presets del complemento); el resto, Character
+MODELO = {"Jill_Skin_Mat": "Skin", "Jill_Face_Mat": "Face", "Jill_Hair_Mat": "Hair", "Jill_Eyelash_Mat": "Hair"}
+SECO = {"Wet_Rate_Control": 0, "Wet_Overall_Rate_Control": 0, "Wet_Color_Override_Control": 0}
+PELO = {"UseSecondaryBaseColorMap": 0, "SecondaryBaseColorMap_Override": 0, "SecondaryBaseColorMap_UseMaskMap": 0, "SecondaryRoughness_Blend": 0,
+        "Dirt_Enable": 0, "Dirt_Intensity": 0, "OcclusionToAlbedo": 0, "CutScene_Enable": 0, "CutScene_BaseColor": (1, 1, 1, 1),
+        "Use_TertiaryUV": 0, "CavityMap_UseSecondaryUV": 0, "Enable_AlphaFade": 0, "SpecularIntensity": 0.25, "RimLight_Intensity": 0.2}
+AJUSTES = {
+    "Character": {"ImperfectDetail_Enable": 0, "Wrinkle_Enable": 0, "DustDetail_Intensity": 0, "FadingDetail_Intensity": 0, "RimColor_Intensity": 0, "Velvet_Enable": 0,
+                  "DetailMap_NormalBlend": 0, "DetailMap_RoughnessBlend": 0, "DetailMap_CavityBlend": 0, "DetailMap_ColorBlend": 0, "Cavity": 1, "Translucency": 0},
+    "Skin": {}, "Face": {"DetailMap_NormalBlend": 0}, "Hair": PELO,
+    "Jill_Eye_Mat": dict(SECO, Bloodstain_Enable=0),
+    "Jill_Eyelash_Mat": dict(SECO, OcclusionMap_UseSecondaryUV=0, SpecularIntensity=0, RimLight_Intensity=0),
 }
 lineas = []
 
@@ -109,9 +122,20 @@ def imagenes(material):
     return {n.label or n.name: n.image for n in nodos if n.type == "TEX_IMAGE" and n.image}
 
 
-def leer(imagen):
-    """Los cuatro canales tal como estan en el archivo, de 0 a 1."""
+def archivo(imagen, carpeta):
+    """La imagen que se ve en Blender es la guardada dentro del .blend; la del disco es de la carpeta temporal del complemento y puede ser de otra Jill."""
     ruta = bpy.path.abspath(imagen.filepath)
+    if imagen.packed_file:
+        ruta = os.path.join(carpeta, "tmp", "dentro", bpy.path.clean_name(imagen.name) + os.path.splitext(ruta)[1])
+        os.makedirs(os.path.dirname(ruta), exist_ok=True)
+        with open(ruta, "wb") as f:
+            f.write(imagen.packed_file.data)
+    return ruta
+
+
+def leer(imagen, carpeta):
+    """Los cuatro canales tal como estan en el archivo, de 0 a 1."""
+    ruta = archivo(imagen, carpeta)
     suelta = bpy.data.images.load(ruta) if os.path.isfile(ruta) else imagen
     if suelta != imagen:
         suelta.colorspace_settings.name, suelta.alpha_mode = "Non-Color", "CHANNEL_PACKED"
@@ -155,9 +179,9 @@ def textura(fuente, imagen, forma, sufijo, nombre, carpeta):
     clave = (imagen.name, fuente, sufijo)
     if clave not in hechas:
         nombre = "%s_%s" % (nombre.replace("_Mat", ""), sufijo)
-        dds = bpy.path.abspath(imagen.filepath)
+        dds = archivo(imagen, carpeta)
         if forma or not dds.lower().endswith(".dds") or not os.path.isfile(dds):
-            p = leer(imagen)
+            p = leer(imagen, carpeta)
             dds = guardar(forma(p) if forma else p, nombre, sufijo in ("ALBD", "ALBS"), carpeta)
         d = os.path.join(carpeta, "natives/stm/character/ch/ch02/0290/textures")
         os.makedirs(d, exist_ok=True)
@@ -165,6 +189,11 @@ def textura(fuente, imagen, forma, sufijo, nombre, carpeta):
         complemento("tex.re_tex_utils").DDSToTex([dds], IMAGEN, tex)
         if not os.path.isfile(tex) or os.path.getsize(tex) < 64:
             parar("no se ha creado la imagen " + nombre)
+        hecha, origen = complemento("tex.file_re_tex").RE_TexFile(), complemento("dds.file_dds").DDSFile()
+        hecha.read(tex)
+        origen.read(dds)
+        if hecha.tex.GetTextureData(0) != origen.dds.data:
+            parar("la imagen ha salido mal comprimida: " + nombre)
         if sufijo not in ("ALBD", "ALBS"):                 # el complemento marca como color (sRGB) imagenes que no lo son
             with open(tex, "r+b") as g:
                 g.seek(16)
@@ -188,6 +217,13 @@ def canales(*orden):
     return f
 
 
+def ojo_liso(p):
+    """Superficie lisa y humeda: normal plana, rugosidad 0.15."""
+    r = numpy.empty((16, 16, 4), dtype=numpy.float32)
+    r[:] = (0.5, 0.5, 1, 0.15)
+    return r
+
+
 def pintar(m, nombre, suyas, carpeta):
     """Pone en el material copiado de Grace las imagenes de Jill, con los canales en el orden de Requiem."""
     color = next((k for k in ("BaseMetalMap", "BaseDielectricMap", "BaseShiftMap", "BaseAlphaMap", "BaseMap") if k in suyas), None)
@@ -201,7 +237,7 @@ def pintar(m, nombre, suyas, carpeta):
         propias["SecondaryBaseColorMap"] = propias["BaseShiftMap"]
     relieve = next((k for k in ("NormalRoughnessMap", "NormalMap") if k in suyas), None)
     if relieve:
-        propias["NormalRoughnessMap"] = (relieve, None, "NRMR")
+        propias["NormalRoughnessMap"] = (relieve, ojo_liso if nombre == "Jill_Eye_Mat" else None, "NRMR")
     for i in "123":                                        # las arrugas de Grace al gesticular: Jill lleva siempre su cara
         for hueco, de in (("WrinkleDiffuseMap", "BaseDielectricMap"), ("WrinkleNormalMap", "NormalRoughnessMap")):
             if de in propias:
@@ -248,7 +284,7 @@ def contar(m):
 
 
 def empaquetar(carpeta):
-    """Requiem no carga imagenes convertidas como archivos sueltos (visto): tienen que ir en un .pak. Mismo formato que el «Patch Pak» de RE Asset Library."""
+    """Requiem no carga imagenes convertidas como archivos sueltos (visto): tienen que ir en un .pak. Como el «Patch Pak» de RE Asset Library."""
     raiz = os.path.join(carpeta, "natives/stm/character/ch/ch02/0290/textures")
     resumen = complemento("hashing.mmh3.pymmh3").hashUTF16
     cosas = []
@@ -258,6 +294,7 @@ def empaquetar(carpeta):
             cosas.append((resumen(ruta.lower()), resumen(ruta.upper()), f.read()))
     if not cosas:
         parar("no se ha creado ninguna imagen de Jill")
+    cosas.sort(key=lambda c: c[1] << 32 | c[0])            # como los del juego
     donde = 16 + 48 * len(cosas)
     with open(os.path.join(carpeta, PAK), "wb") as f:
         f.write(struct.pack("<IBBHII", 0x414B504B, 4, 0, 0, len(cosas), 0))
@@ -268,6 +305,41 @@ def empaquetar(carpeta):
             f.write(datos)
     shutil.rmtree(raiz)
     decir("creado", PAK, donde, "bytes,", len(cosas), "imagenes")
+
+
+def poner(m, valores):
+    r = m.re_mdf_material
+    faltan = set(valores) - {p.prop_name for p in r.propertyList_items}
+    if faltan:
+        decir("OJO:", r.materialName, "no tiene", ", ".join(sorted(faltan)))
+    for p in r.propertyList_items:
+        if p.prop_name in valores:
+            v = valores[p.prop_name]
+            if p.data_type == "BOOL":
+                p.bool_value = bool(v)
+            elif p.data_type == "COLOR":
+                p.color_value = v
+            elif p.data_type == "VEC4":
+                p.float_vector_value = v
+            else:
+                p.float_value = v
+
+
+def de_modelo(nuevo, coleccion, dos_uv):
+    """Material limpio de Requiem, sin nada de Grace."""
+    modelo = MODELO.get(nuevo, "Character")
+    pr = complemento("mdf.re_mdf_presets")
+    m = pr.readPresetJSON(os.path.join(pr.PRESET_DIR, "RE9", modelo + ".json"), coleccion)
+    if not m:
+        parar("no se pudo leer el modelo de material " + modelo)
+    m.re_mdf_material.materialName = nuevo
+    poner(m, AJUSTES[modelo])
+    if modelo == "Hair":
+        poner(m, {"OcclusionMap_UseSecondaryUV": dos_uv})
+    if nuevo == "Jill_Hair_Mat":
+        m.re_mdf_material.flags.ShadowCastDisable = False
+    poner(m, AJUSTES.get(nuevo, {}))
+    return m
 
 
 contados = set()
@@ -293,7 +365,7 @@ def crear(pieza, tabla, jill, carpeta):
     viejo = esqueletos.pop()
 
     decir("paso", pieza, "trozos")
-    usados, puestos, fuentes, vertices = set(), {}, {}, 0
+    usados, puestos, fuentes, vertices, dos_uv = set(), {}, {}, 0, {}
     for i, o in enumerate(suyas):
         nuevo, de_grace = tabla[trozo(o)]
         if nuevo not in fuentes:
@@ -323,6 +395,7 @@ def crear(pieza, tabla, jill, carpeta):
             n.vertex_groups.remove(g)                      # grupos vacios: el complemento falla con ellos
         usados |= nombres
         puestos[nuevo] = de_grace
+        dos_uv[nuevo] = len(n.data.uv_layers) > 1
         vertices += len(n.data.vertices)
 
     decir("paso", pieza, "esqueleto")
@@ -370,6 +443,9 @@ def crear(pieza, tabla, jill, carpeta):
     bpy.ops.re_mesh.exportfile(filepath=f + MALLA, targetCollection=malla.name, selectedOnly=False, exportAllLODs=True, exportBlendShapes=False, rotate90=True,
                                autoSolveRepeatedUVs=True, preserveSharpEdges=True, useBlenderMaterialName=False, preserveBoneMatrices=False, exportBoundingBoxes=False)
     bpy.ops.re_mdf.exportfile(filepath=f + "_01" + MATERIAL, targetCollection=mat.name)      # con las imagenes de Grace: el mod la usa si las de Jill no cargan
+    for m in copias.values():
+        bpy.data.objects.remove(m)
+    copias = {nuevo: de_modelo(nuevo, mat, dos_uv[nuevo]) for nuevo in sorted(puestos)}
     for nuevo, m in sorted(copias.items()):
         pintar(m, nuevo, fuentes[nuevo], carpeta)
     bpy.ops.re_mdf.exportfile(filepath=f + "_00" + MATERIAL, targetCollection=mat.name)
@@ -391,6 +467,18 @@ def texturas(jill):
                     decir("IMAGEN", trozo(o), "|", n.label or n.name, "|", ruta, "|", "existe" if os.path.isfile(ruta) else "NO EXISTE", "dentro del blend" if n.image.packed_file else "")
 
 
+def mirar_ojos(jill, carpeta):
+    """El color de la imagen donde caen los ojos: si sale casi negro, la imagen no es la buena."""
+    for o in jill.objects:
+        if o.type == "MESH" and trozo(o) == "pl2001_Eyes_In_Mat" and o.data.uv_layers:
+            suya = imagenes(o.material_slots[0].material).get("BaseMap") if o.material_slots else None
+            if suya:
+                p, uv = leer(suya, carpeta), o.data.uv_layers[0].data
+                v = numpy.array([p[int(d.uv.y % 1 * (p.shape[0] - 1)), int(d.uv.x % 1 * (p.shape[1] - 1)), :3] for d in uv])
+                decir("OJOS", suya.name, "| medio", v.mean(axis=0).round(2).tolist(), "| minimo", v.min(axis=0).round(2).tolist(), "| maximo", v.max(axis=0).round(2).tolist())
+    decir("materiales de ojos en el .blend:", sorted({o.re_mdf_material.materialName for o in bpy.data.objects if o.get("~TYPE") == "RE_MDF_MATERIAL" and "eye" in o.re_mdf_material.materialName.lower()}))
+
+
 def principal():
     base = os.path.dirname(bpy.data.filepath)
     destino = os.path.join(base, "jill_personaje.zip")
@@ -403,6 +491,7 @@ def principal():
     with tempfile.TemporaryDirectory() as carpeta:
         crear("40", CUERPO, jill, carpeta)
         crear("10", CABEZA, jill, carpeta)
+        mirar_ojos(jill, carpeta)
         empaquetar(carpeta)
         os.makedirs(os.path.join(carpeta, "reframework/data"))
         with open(os.path.join(carpeta, "reframework/data/requiem_mp_jill.txt"), "w") as f:
