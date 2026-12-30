@@ -2,6 +2,9 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.14
+- **Prueba de Jill con un solo botón:** prueba cuatro casos seguidos, avisa en pantalla de cuál toca y lo apunta todo. Todavía no se puede jugar con Jill.
+
 ## Nuevo en la 1.2.13
 - **Arreglo urgente de la 1.2.12:** faltaba cargar un archivo al empezar. Salía un error en el panel y otras partes del mod dejaban de funcionar. Actualizad todos.
 
