@@ -2,6 +2,9 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.13
+- **Arreglo urgente de la 1.2.12:** faltaba cargar un archivo al empezar. Salía un error en el panel y otras partes del mod dejaban de funcionar. Actualizad todos.
+
 ## Nuevo en la 1.2.12
 - **Jill, primer paso:** en el panel del mod (tecla Insert) hay una prueba para saber si Requiem acepta un modelo nuevo. Todavía no se puede jugar con Jill, y su modelo no viene con el mod.
 
