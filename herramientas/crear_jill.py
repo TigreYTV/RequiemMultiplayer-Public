@@ -2,7 +2,7 @@
 # Uso: blender -b jill_en_grace.blend --python crear_jill.py      Necesita RE Mesh Editor 0.66.
 # Este archivo no lleva nada de los juegos: el modelo sale de los archivos de cada jugador.
 # shortcut: texturas de Grace (se veran mal) y sin brillo de ojos ni lagrimal; cambiarlo cuando la forma se vea bien en Requiem
-import bpy, faulthandler, os, sys, tempfile, traceback, zipfile
+import bpy, bmesh, faulthandler, os, sys, tempfile, traceback, zipfile
 
 faulthandler.enable()                                      # si Blender se cierra de golpe, dice en que linea
 
@@ -42,6 +42,31 @@ def parar(t):
 
 def trozo(o):
     return o.name.split("__", 1)[-1].split(".")[0]
+
+
+def sin_ventanas():
+    """Blender trabaja aqui sin ventana: si el complemento abre su consola o su aviso de errores, en Windows se cierra."""
+    for a in bpy.context.preferences.addons:
+        if hasattr(a.preferences, "showConsole"):
+            a.preferences.showConsole = False
+            decir("consola del complemento apagada")
+    for nombre, m in list(sys.modules.items()):
+        if nombre.endswith(".blender_re_mesh"):
+            m.showREMeshErrorWindow = lambda _c, _a, errores: decir("el complemento no puede exportar:", "; ".join(
+                "%s en %s" % (k, ", ".join(sorted(v["objectSet"] or []))) for k, v in sorted(errores.items())))
+
+
+def quitar_sueltos(malla):
+    """El complemento no exporta mallas con vertices que no son de ninguna cara."""
+    con_cara = {v for p in malla.polygons for v in p.vertices}
+    sobran = len(malla.vertices) - len(con_cara)
+    if sobran:
+        b = bmesh.new()
+        b.from_mesh(malla)
+        bmesh.ops.delete(b, geom=[v for v in b.verts if not v.link_faces], context="VERTS")
+        b.to_mesh(malla)
+        b.free()
+    return sobran
 
 
 def color_de(material):
@@ -91,11 +116,16 @@ def crear(pieza, tabla, jill, carpeta):
             n.data.color_attributes.remove(n.data.color_attributes[0])
         a = n.data.color_attributes.new("Col", "BYTE_COLOR", "CORNER")
         a.data.foreach_set("color", color_de(de_grace) * len(a.data))
+        sobran = quitar_sueltos(n.data)
+        if sobran:
+            decir("paso", pieza, nuevo, "vertices sueltos quitados:", sobran)
         con_peso = {g.group for v in n.data.vertices for g in v.groups if g.weight > 0}
         nombres = {g.name for g in n.vertex_groups if g.index in con_peso}
         malos = sorted(x for x in nombres if x not in viejo.data.bones)
         if malos:
             parar("%s usa huesos que no tiene Grace: %s" % (o.name, ", ".join(malos[:8])))
+        for g in [g for g in n.vertex_groups if g.name not in nombres]:
+            n.vertex_groups.remove(g)                      # grupos vacios: el complemento falla con ellos
         usados |= nombres
         puestos[nuevo] = de_grace
         vertices += len(n.data.vertices)
@@ -163,6 +193,7 @@ def principal():
     if not hasattr(bpy.types, "RE_MESH_OT_exportfile"):
         parar("RE Mesh Editor no esta activado en Blender")
     jill = bpy.data.collections.get("Jill_en_Grace") or parar("no encuentro la coleccion Jill_en_Grace")
+    sin_ventanas()
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
     with tempfile.TemporaryDirectory() as carpeta:
