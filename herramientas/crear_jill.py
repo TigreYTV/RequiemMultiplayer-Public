@@ -1,29 +1,41 @@
 # Saca a Jill de un .blend (Jill ya colocada sobre el esqueleto de Grace) y crea el ZIP para Fluffy. No guarda ni cambia el .blend.
 # Uso: blender -b jill_en_grace.blend --python crear_jill.py      Necesita RE Mesh Editor 0.66.
 # Este archivo no lleva nada de los juegos: el modelo sale de los archivos de cada jugador.
-# shortcut: texturas de Grace (se veran mal) y sin brillo de ojos ni lagrimal; cambiarlo cuando la forma se vea bien en Requiem
-import bpy, bmesh, faulthandler, os, sys, tempfile, traceback, zipfile
+# shortcut: ojos con material de tela (sin brillo ni profundidad) y sin lagrimal; cambiarlo cuando se vean en Requiem
+import bpy, bmesh, faulthandler, importlib, numpy, os, shutil, sys, tempfile, traceback, zipfile
 
 faulthandler.enable()                                      # si Blender se cierra de golpe, dice en que linea
 
-MALLA, MATERIAL = ".mesh.250925211", ".mdf2.51"
+MALLA, MATERIAL, IMAGEN = ".mesh.250925211", ".mdf2.51", 250813143
+TELA = "Set00_Boots_Metal_Mat"
+# lo de Grace que no vale para Jill -> imagen neutra del juego
+NEUTRO = {
+    "DetailMap": "MaterialShader/Textures/NullGray_MSK4.tex",
+    "DetailMask": "systems/rendering/NullWhite.tex",
+    "DetailAlbedoMap": "systems/rendering/NullGray.tex",
+    "FixBloodMask": "systems/rendering/NullBlack.tex",
+    "SecondaryBaseColorMap_MaskMap": "systems/rendering/NullWhite.tex",
+    "Specular_FlowMap": "MaterialShader/Textures/NullAnisoFlow.tex",
+    "RimLight_FakeNormalMap": "systems/rendering/NullNormalRoughness.tex",
+    "NormalRoughnessMap": "systems/rendering/NullNormalRoughness.tex",
+}
 # trozo de Jill (final del nombre) -> material nuevo, material de Grace que se copia. Sin trozo: no se usa.
 CUERPO = {
-    "pl2000_Body_Mat": ("Jill_Body_Mat", "Set00_Boots_Metal_Mat"),
+    "pl2000_Body_Mat": ("Jill_Body_Mat", TELA),
     "Skin_Mat": ("Jill_Skin_Mat", "Set00_Palm_Mat"),
-    "pl2000_Props_Mat": ("Jill_Props_Mat", "Set00_Boots_Metal_Mat"),
-    "pl2000_Supporter_Mat": ("Jill_Supporter_Mat", "Set00_Boots_Metal_Mat"),
-    "pl2000_Holsterparts_Mat": ("Jill_Holster_Mat", "Set00_Boots_Metal_Mat"),
-    "pl2000_Button_Mat": ("Jill_Button_Mat", "Set00_Boots_Metal_Mat"),
-    "pl2000_Bag_Mat": ("Jill_Bag_Mat", "Set00_Boots_Metal_Mat"),
-    "pl2000_Badge_Mat": ("Jill_Badge_Mat", "Set00_Boots_Metal_Mat"),
-    "pl2000_light_Mat": ("Jill_Light_Mat", "Set00_Boots_Metal_Mat"),
-    "pl2000_Sling_Mat": ("Jill_Sling_Mat", "Set00_Boots_Metal_Mat"),
-    "wp4500_Cover_Mat": ("Jill_Cover_Mat", "Set00_Boots_Metal_Mat"),
+    "pl2000_Props_Mat": ("Jill_Props_Mat", TELA),
+    "pl2000_Supporter_Mat": ("Jill_Supporter_Mat", TELA),
+    "pl2000_Holsterparts_Mat": ("Jill_Holster_Mat", TELA),
+    "pl2000_Button_Mat": ("Jill_Button_Mat", TELA),
+    "pl2000_Bag_Mat": ("Jill_Bag_Mat", TELA),
+    "pl2000_Badge_Mat": ("Jill_Badge_Mat", TELA),
+    "pl2000_light_Mat": ("Jill_Light_Mat", TELA),
+    "pl2000_Sling_Mat": ("Jill_Sling_Mat", TELA),
+    "wp4500_Cover_Mat": ("Jill_Cover_Mat", TELA),
 }
 CABEZA = {
     "pl2001_Face_Mat": ("Jill_Face_Mat", "Face_Mat"),
-    "pl2001_Eyes_In_Mat": ("Jill_Eye_Mat", "Eyeball_L_Mat"),
+    "pl2001_Eyes_In_Mat": ("Jill_Eye_Mat", TELA),
     "pl2001_Eyelash_Mat": ("Jill_Eyelash_Mat", "Eyelash_Mat"),
     "pl2005_Hair_Mat": ("Jill_Hair_Mat", "Set00_Hair_Mat"),
 }
@@ -80,6 +92,139 @@ def color_de(material):
     return [1.0, 1.0, 1.0, 1.0]
 
 
+def complemento(modulo):
+    raiz = next(n[:-len(".modules.mesh.blender_re_mesh")] for n in sys.modules if n.endswith(".modules.mesh.blender_re_mesh"))
+    return importlib.import_module(raiz + ".modules." + modulo)
+
+
+def imagenes(material):
+    """Tipo de imagen de RE3 -> imagen, segun los nodos que deja RE Mesh Editor."""
+    nodos = material.node_tree.nodes if material and material.node_tree else []
+    return {n.label or n.name: n.image for n in nodos if n.type == "TEX_IMAGE" and n.image}
+
+
+def leer(imagen):
+    """Los cuatro canales tal como estan en el archivo, de 0 a 1."""
+    ruta = bpy.path.abspath(imagen.filepath)
+    suelta = bpy.data.images.load(ruta) if os.path.isfile(ruta) else imagen
+    if suelta != imagen:
+        suelta.colorspace_settings.name, suelta.alpha_mode = "Non-Color", "CHANNEL_PACKED"
+    ancho, alto = suelta.size
+    p = numpy.empty(ancho * alto * 4, dtype=numpy.float32)
+    suelta.pixels.foreach_get(p)
+    if suelta != imagen:
+        bpy.data.images.remove(suelta)
+    return p.reshape(alto, ancho, 4)
+
+
+def guardar(p, nombre, color, carpeta):
+    """Pixeles -> .tex de Requiem. BC3 porque BC7 sin tarjeta grafica tarda muchisimo."""
+    tga = os.path.join(carpeta, "tmp", nombre + ".tga")
+    os.makedirs(os.path.dirname(tga), exist_ok=True)
+    alto, ancho = p.shape[:2]
+    with open(tga, "wb") as f:
+        f.write(bytes([0, 0, 2] + [0] * 9) + ancho.to_bytes(2, "little") + alto.to_bytes(2, "little") + bytes([32, 8]))
+        f.write((numpy.clip(p[:, :, [2, 1, 0, 3]], 0, 1) * 255 + 0.5).astype(numpy.uint8).tobytes())
+    # directo: ImageListToDDS descarga el compresor con hilos aun en marcha y eso cierra Blender
+    complemento("ddsconv.directx.texconv").Texconv().convert_to_dds(tga, "BC3_UNORM_SRGB" if color else "BC3_UNORM", out=os.path.dirname(tga), verbose=False)
+    return tga[:-4] + ".dds"
+
+
+hechas = {}
+
+
+def textura(fuente, imagen, forma, sufijo, nombre, carpeta):
+    """Convierte una imagen de Jill una sola vez y devuelve la ruta que se escribe en el material."""
+    clave = (imagen.name, fuente, sufijo)
+    if clave not in hechas:
+        nombre = "%s_%s" % (nombre.replace("_Mat", ""), sufijo)
+        dds = bpy.path.abspath(imagen.filepath)
+        if forma or not dds.lower().endswith(".dds") or not os.path.isfile(dds):
+            p = leer(imagen)
+            dds = guardar(forma(p) if forma else p, nombre, sufijo in ("ALBD", "ALBS"), carpeta)
+        d = os.path.join(carpeta, "natives/stm/character/ch/ch02/0290/textures")
+        os.makedirs(d, exist_ok=True)
+        tex = os.path.join(d, "%s.tex.%d" % (nombre.lower(), IMAGEN))
+        complemento("tex.re_tex_utils").DDSToTex([dds], IMAGEN, tex)
+        if not os.path.isfile(tex) or os.path.getsize(tex) < 64:
+            parar("no se ha creado la imagen " + nombre)
+        if sufijo not in ("ALBD", "ALBS"):                 # el complemento marca como color (sRGB) imagenes que no lo son
+            with open(tex, "r+b") as g:
+                g.seek(16)
+                formato = int.from_bytes(g.read(4), "little")
+                if formato in (72, 75, 78, 99):
+                    g.seek(16)
+                    g.write((formato - 1).to_bytes(4, "little"))
+        decir("imagen", nombre, os.path.getsize(tex), "bytes")
+        hechas[clave] = "Character/ch/ch02/0290/Textures/%s.tex" % nombre
+    return hechas[clave]
+
+
+def canales(*orden):
+    """Reordena canales: 0-3 es el canal de origen, None es blanco, -4 es el alfa al reves."""
+    def f(p):
+        r = numpy.ones_like(p)
+        for i, k in enumerate(orden):
+            if k is not None:
+                r[:, :, i] = 1 - p[:, :, 3] if k == -4 else p[:, :, k]
+        return r
+    return f
+
+
+def pintar(m, nombre, suyas, carpeta):
+    """Pone en el material copiado de Grace las imagenes de Jill, con los canales en el orden de Requiem."""
+    color = next((k for k in ("BaseMetalMap", "BaseDielectricMap", "BaseShiftMap", "BaseAlphaMap", "BaseMap") if k in suyas), None)
+    mascara = next((k for k in ("AlphaTranslucentOcclusionSSSMap", "AlphaTranslucentOcclusionCavityMap", "AlphaCavityOcclusionTranslucentMap") if k in suyas), None)
+    if not color:
+        decir("OJO:", nombre, "sin imagen de color conocida:", ", ".join(sorted(suyas)) or "ninguna")
+    propias = {}
+    if color:
+        propias["BaseDielectricMap"] = (color, {"BaseMetalMap": canales(0, 1, 2, -4), "BaseDielectricMap": None}.get(color, canales(0, 1, 2, None)), "ALBD")
+        propias["BaseShiftMap"] = (color, None if color == "BaseShiftMap" else canales(0, 1, 2, None), "ALBS")
+        propias["SecondaryBaseColorMap"] = propias["BaseShiftMap"]
+    if "NormalRoughnessMap" in suyas:
+        propias["NormalRoughnessMap"] = ("NormalRoughnessMap", None, "NRMR")
+    if mascara:
+        cavidad = 3 if mascara == "AlphaTranslucentOcclusionCavityMap" else None
+        acot = None if mascara == "AlphaCavityOcclusionTranslucentMap" else canales(0, cavidad, 2, 1)
+        propias["AlphaCavityOcclusionTranslucentMap"] = (mascara, acot, "ACOT")
+        propias["SSSCavityOcclusionTranslucentMap"] = (mascara, canales(3, None, 2, 1), "SCOT")
+    elif color == "BaseAlphaMap":
+        def solo_alfa(p):
+            r = numpy.ones_like(p)
+            r[:, :, 0], r[:, :, 3] = p[:, :, 3], 0
+            return r
+        propias["AlphaCavityOcclusionTranslucentMap"] = (color, solo_alfa, "ACOT")
+    tela = m.re_mdf_material.get("tela")
+    for t in m.re_mdf_material.textureBindingList_items:
+        if t.textureType in propias:
+            fuente, forma, sufijo = propias[t.textureType]
+            t.path = textura(fuente, suyas[fuente], forma, sufijo, nombre, carpeta)
+        elif t.textureType in NEUTRO and ("/ch02/0200/" in t.path.lower() or tela and t.textureType == "DetailMap"):
+            t.path = NEUTRO[t.textureType]
+        elif "/ch02/0200/" in t.path.lower():
+            decir("OJO:", nombre, "sigue con la imagen de Grace", t.textureType, t.path)
+    for p in m.re_mdf_material.propertyList_items:
+        if p.prop_name == "BaseColor":
+            p.color_value = (1, 1, 1, 1)
+        elif p.prop_name in ("Metallic", "Roughness"):
+            p.float_value = 1
+
+
+def contar(m):
+    """Para ajustar los colores despues: como es el material de Grace que se copia."""
+    r = m.re_mdf_material
+    decir("GRACE", r.materialName, "|", r.mmtrPath, "|", r.shaderType)
+    for t in r.textureBindingList_items:
+        decir("GRACE", r.materialName, "| T |", t.textureType, "|", t.path)
+    for p in r.propertyList_items:
+        v = p.color_value[:] if p.data_type == "COLOR" else p.float_vector_value[:] if p.data_type == "VEC4" else p.bool_value if p.data_type == "BOOL" else p.float_value
+        decir("GRACE", r.materialName, "| P |", p.prop_name, "|", v)
+
+
+contados = set()
+
+
 def crear(pieza, tabla, jill, carpeta):
     codigo = "ch0290_%s_00" % pieza
     malla = bpy.data.collections.new(codigo + ".mesh")
@@ -100,9 +245,11 @@ def crear(pieza, tabla, jill, carpeta):
     viejo = esqueletos.pop()
 
     decir("paso", pieza, "trozos")
-    usados, puestos, vertices = set(), {}, 0
+    usados, puestos, fuentes, vertices = set(), {}, {}, 0
     for i, o in enumerate(suyas):
         nuevo, de_grace = tabla[trozo(o)]
+        if nuevo not in fuentes:
+            fuentes[nuevo] = imagenes(o.material_slots[0].material if o.material_slots else None)
         decir("paso", pieza, o.name, len(o.data.vertices), "vertices,", [(x.name, x.domain, x.data_type) for x in o.data.color_attributes], [m.type for m in o.modifiers], "formas" if o.data.shape_keys else "")
         n = o.copy()
         n.data = o.data.copy()
@@ -156,9 +303,17 @@ def crear(pieza, tabla, jill, carpeta):
         origen = next((o for o in bpy.data.objects if o.get("~TYPE") == "RE_MDF_MATERIAL" and o.re_mdf_material.materialName == de_grace), None)
         if not origen:
             parar("no encuentro el material de Grace " + de_grace)
+        if de_grace not in contados:
+            contados.add(de_grace)
+            contar(origen)
         m = origen.copy()
         m.name = "Material %02d (%s)" % (i, nuevo)
         m.re_mdf_material.materialName = nuevo
+        m.re_mdf_material["tela"] = de_grace == TELA
+        try:
+            pintar(m, nuevo, fuentes[nuevo], carpeta)
+        except Exception as e:                             # mejor Jill con un color mal que sin Jill
+            decir("OJO:", nuevo, "sin todas sus imagenes:", e)
         mat.objects.link(m)
 
     dentro = "natives/stm/character/ch/ch02/0290/%s/00/" % pieza
@@ -205,6 +360,7 @@ def principal():
         with open(os.path.join(carpeta, "modinfo.ini"), "w") as f:
             f.write("name=Jill para Requiem Multiplayer\nversion=1\ndescription=Creada en este PC desde tu RE3. No la compartas.\nauthor=Requiem Multiplayer\n")
         with zipfile.ZipFile(destino + ".parte", "w", zipfile.ZIP_DEFLATED) as z:
+            shutil.rmtree(os.path.join(carpeta, "tmp"), ignore_errors=True)
             for d, _, fs in os.walk(carpeta):
                 for x in fs:
                     r = os.path.join(d, x)
