@@ -2,6 +2,10 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.44
+- **Personajes importados, la cara (en pruebas):** copian en directo las expresiones del juego: al apuntar, al golpear, al recibir un golpe, en los agarrones, al hablar y al mirar. Hace falta volver a importar el personaje; con el archivo viejo la cara queda como estaba y el mod te avisa.
+- El personaje importado de un compañero pone cara de alerta con el arma en la mano.
+
 ## Nuevo en la 1.2.43
 - **Sala nueva (en pruebas):** Empezar arriba, los cuatro jugadores con su personaje en el centro y las opciones abajo, separados por rayas. El cursor pasa de largo por las rayas y los nombres.
 - **Submenús:** «Cambiar personaje» abre la lista con todos, y se ve quién lleva ya cada uno. «Configurar partida» solo la ve el anfitrión: el código, saltar la intro, Spacewar, echar a un jugador y cerrar la sala.
