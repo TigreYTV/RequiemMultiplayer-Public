@@ -2,6 +2,10 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.47
+- **Al aparecer ya con tu personaje, el mod no le vuelve a poner las armas** que el juego ya le ha dado. Es lo último que hacía el mod antes de un cierre visto con la 1.2.45. Falta confirmar que fuera la causa.
+- El registro apunta más pasos al aparecer, para encontrar antes el motivo si se vuelve a cerrar.
+
 ## Nuevo en la 1.2.46
 - **La cara de los personajes importados ya se mueve:** parpadean, miran y gesticulan. No hay que elegir nada: se ha quitado la prueba de la 1.2.45.
 - **Si el juego se cierra una vez al aparecer,** el personaje importado ya no pierde sus movimientos. Solo se desactivan si se cierra varias veces seguidas.
