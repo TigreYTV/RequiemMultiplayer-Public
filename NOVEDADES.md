@@ -2,6 +2,14 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.3.1: la historia, juntos
+Probado fuera del juego, aún sin ver en Requiem.
+- **Las escenas ya no se saltan solas** cuando nadie lleva a su personaje. Se ven con el del juego, y se saltan votando con la V.
+- **Vuestros personajes en las escenas:** si alguien lleva a Leon o a Grace, sale quien toca en la historia. Si no, sale uno de los vuestros que encaje en su cuerpo: HUNK, Zeno o un personaje importado sobre Leon, por Leon; Sherry, por Grace. Si encajan dos, el primero de la sala, igual para todos.
+- Los personajes importados solo salen en el PC de quien los tenga importados.
+- Puede que al hablar no se les mueva bien la boca.
+- Si el juego se cierra en una escena mientras se prueba esto, la próxima vez salen como en el original.
+
 ## Nuevo en la 1.3.0: todos pueden con todo
 Todo esto está probado fuera del juego, pero aún no se ha visto en Requiem.
 - **Fabricar y llevar:** en la sala, cualquier personaje puede fabricar todas las recetas y llevar los objetos reservados a Leon o a Grace, también si alguien juega con Grace. Al salir de la sala vuelve a ser como en el juego original.
