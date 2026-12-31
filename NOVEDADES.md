@@ -2,10 +2,14 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.31 (launcher 1.4.2)
+- **Esquivar ahora es con el Espacio**, no con la V, que es la tecla del mapa. El botón del parry sigue valiendo para los personajes importados con su propia esquiva.
+- Con el mapa, la mochila o la pausa abiertos, no se esquiva.
+
 ## Nuevo en la 1.2.30 (launcher 1.4.1)
 - **Esquiva con animación (en pruebas):** un personaje importado puede traer su propia esquiva: adelante, atrás y a los lados, con pistola o sin nada en las manos. Tu compañero también la ve.
-- Esos personajes esquivan con **el mismo botón que el parry**, en teclado y en mando. Si no te responde, usa la V.
-- Tundra y Sherry siguen esquivando con la V, sin animación. Leon y Grace no cambian.
+- Esos personajes esquivan con **el mismo botón que el parry**, en teclado y en mando. Si no te responde, usa el Espacio.
+- Tundra y Sherry siguen esquivando sin animación. Leon y Grace no cambian.
 - Arreglado: al esquivar contra una pared ya no se sigue empujando contra ella.
 - Launcher: al volver a importar un personaje se cambia entero, sin dejar restos del anterior.
 
