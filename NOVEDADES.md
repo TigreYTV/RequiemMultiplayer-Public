@@ -2,6 +2,12 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.42
+- **Sin pantalla en negro:** el mod ya no tapa nunca la pantalla ni pone «Preparando a...». Ves y juegas desde el primer momento. La pantalla de carga del propio juego sigue igual.
+- **Apareces ya con tu personaje (en pruebas):** al cargar una partida, pasar de capítulo o volver tras morir, el juego te crea directamente con el que elegiste en la sala. Si no lo acepta, sales con el de la historia y cambias a la vista. En una partida nueva sigue siendo así, si el capítulo empieza con otro.
+- **Si el juego se cierra al aparecer:** la siguiente vez no se intenta en esta versión. Se vuelve a activar en el panel, en «Aparecer ya con mi personaje».
+- **Personajes importados:** sus movimientos se cargan desde la sala, para no moverse como Leon los primeros segundos.
+
 ## Nuevo en la 1.2.41
 - **Esquivar sin guardar la pistola (en pruebas):** el arreglo de la 1.2.39 no funcionaba. Ahora, los personajes con su propia esquiva deberían seguir con el arma en la mano. Si no sale bien, el registro dice por qué. Leon y HUNK siguen igual.
 
