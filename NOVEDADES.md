@@ -2,6 +2,9 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.36
+- **HUNK con su propia hacha (en pruebas):** lleva la Mortal Edge del juego en vez del hacha de Leon. Si ya tenías su mochila guardada, se le cambia sola.
+
 ## Nuevo en la 1.2.35 (launcher 1.4.3)
 - **Importar un personaje otra vez lo cambia de verdad:** si quedaban archivos sueltos de una versión anterior, el launcher los aparta en `requiem_mp_apartado` sin borrarlos. Antes podían ganar a los nuevos.
 - **Esquivar con el botón del parry (en pruebas):** nueva forma de detectarlo, con teclado y con mando, para los personajes importados con su propia esquiva. El Espacio sigue valiendo.
