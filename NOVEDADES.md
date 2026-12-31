@@ -2,6 +2,11 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.45
+- **La cara de los personajes importados no se movía en pantalla (en pruebas):** el juego aceptaba los gestos, pero no los dibujaba. Ahora hay seis formas de hacerlo y una prueba para saber cuál funciona en tu juego: Insert > Requiem Multiplayer > «Probar la cara de...». Sale un número con cada una y eliges en cuál se ha movido.
+- Si una de esas formas cierra el juego, la próxima vez no se usa.
+- No hace falta volver a importar el personaje si ya lo hiciste con la 1.2.44.
+
 ## Nuevo en la 1.2.44
 - **Personajes importados, la cara (en pruebas):** copian en directo las expresiones del juego: al apuntar, al golpear, al recibir un golpe, en los agarrones, al hablar y al mirar. Hace falta volver a importar el personaje; con el archivo viejo la cara queda como estaba y el mod te avisa.
 - El personaje importado de un compañero pone cara de alerta con el arma en la mano.
