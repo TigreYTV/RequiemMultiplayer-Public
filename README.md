@@ -14,7 +14,7 @@ El launcher se actualiza solo al abrirlo. Si hay una versión nueva del mod, te 
 
 ## Jugar con un amigo
 Con Steam abierto se juega por internet entre amigos de Steam, sin VPN. Sin Steam, tenéis que estar en la misma red o usar una VPN. Los dos necesitáis la misma versión del mod.
-1. **Anfitrión:** Multijugador > Crear partida. Pulsa la fila del código para copiarlo y pásaselo a tu amigo.
+1. **Anfitrión:** Multijugador > Crear partida. En «Configurar partida», pulsa el código para copiarlo y pásaselo a tu amigo.
 2. **Amigo:** copia el código y entra en Multijugador > Unirse a partida.
 
 Cuando el anfitrión entre en su partida, los demás entraréis solos. Solo guarda él.

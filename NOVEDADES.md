@@ -2,6 +2,15 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.43
+- **Sala nueva (en pruebas):** Empezar arriba, los cuatro jugadores con su personaje en el centro y las opciones abajo, separados por rayas. El cursor pasa de largo por las rayas y los nombres.
+- **Submenús:** «Cambiar personaje» abre la lista con todos, y se ve quién lleva ya cada uno. «Configurar partida» solo la ve el anfitrión: el código, saltar la intro, Spacewar, echar a un jugador y cerrar la sala.
+- **Empezar va directo a la partida:** salen Continuar, Cargar partida y Nueva partida, sin pasar otra vez por el menú principal. Atrás desde ahí vuelve a la sala.
+- «Multijugador» ya no se cuela entre Continuar y Cargar partida.
+- **«Cambiar a listo»** tiene su propia opción para todos.
+- **Volver atrás ya no cierra la sala:** se cierra solo con su opción.
+- La frase de abajo explica ahora cada opción, en vez de hablar siempre de la historia principal.
+
 ## Nuevo en la 1.2.42
 - **Sin pantalla en negro:** el mod ya no tapa nunca la pantalla ni pone «Preparando a...». Ves y juegas desde el primer momento. La pantalla de carga del propio juego sigue igual.
 - **Apareces ya con tu personaje (en pruebas):** al cargar una partida, pasar de capítulo o volver tras morir, el juego te crea directamente con el que elegiste en la sala. Si no lo acepta, sales con el de la historia y cambias a la vista. En una partida nueva sigue siendo así, si el capítulo empieza con otro.
