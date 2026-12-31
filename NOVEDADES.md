@@ -2,6 +2,10 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.37
+- **Personajes importados sobre Leon (en pruebas):** pueden llevar un cuchillo que no se gasta en vez del hacha, y no sonar con los quejidos de Leon. Al dejar el personaje todo vuelve a su sitio, y Leon y HUNK no cambian.
+- **Esquiva:** solo con el Espacio y siempre con la misma espera. Quien esquiva con su propia animación ya no hace parry.
+
 ## Nuevo en la 1.2.36
 - **HUNK con su propia hacha (en pruebas):** lleva la Mortal Edge del juego en vez del hacha de Leon. Si ya tenías su mochila guardada, se le cambia sola.
 
