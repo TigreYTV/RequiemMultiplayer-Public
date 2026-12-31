@@ -2,6 +2,12 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.46
+- **La cara de los personajes importados ya se mueve:** parpadean, miran y gesticulan. No hay que elegir nada: se ha quitado la prueba de la 1.2.45.
+- **Si el juego se cierra una vez al aparecer,** el personaje importado ya no pierde sus movimientos. Solo se desactivan si se cierra varias veces seguidas.
+- Un posible motivo de ese cierre, corregido: el mod podía tocar un arma que el juego ya había quitado. Falta confirmarlo.
+- Si el juego se cierra al aparecer, el registro de esa vez se guarda aparte, en `requiem_mp_registro_cierre.txt`.
+
 ## Nuevo en la 1.2.45
 - **La cara de los personajes importados no se movía en pantalla (en pruebas):** el juego aceptaba los gestos, pero no los dibujaba. Ahora hay seis formas de hacerlo y una prueba para saber cuál funciona en tu juego: Insert > Requiem Multiplayer > «Probar la cara de...». Sale un número con cada una y eliges en cuál se ha movido.
 - Si una de esas formas cierra el juego, la próxima vez no se usa.
