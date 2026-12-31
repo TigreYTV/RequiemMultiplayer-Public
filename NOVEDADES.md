@@ -2,6 +2,11 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.32
+- **Quitado el Hound Wolf Squad:** ya no salen Umber Eyes, Canine, Lobo, Night Howl ni Tundra.
+- **Zeno sin su abrigo largo,** que se quedaba tieso al moverse. Conserva la chaqueta. Requiem no trae movimientos suyos para jugar, así que sigue andando como Leon.
+- **Sherry ya no debería salir calva:** lleva otro de los peinados que trae el juego (falta verlo en Requiem).
+
 ## Nuevo en la 1.2.31 (launcher 1.4.2)
 - **Esquivar ahora es con el Espacio**, no con la V, que es la tecla del mapa. El botón del parry sigue valiendo para los personajes importados con su propia esquiva.
 - Con el mapa, la mochila o la pausa abiertos, no se esquiva.
