@@ -2,6 +2,11 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.33
+- **Perder el control o la cámara (en pruebas):** cambiado lo que más sospechamos que lo causaba en los personajes importados.
+- Si la cámara deja de seguirte, el mod la devuelve solo a los pocos segundos.
+- **F7: recuperar el control** en el momento, con cualquier personaje.
+
 ## Nuevo en la 1.2.32
 - **Quitado el Hound Wolf Squad:** ya no salen Umber Eyes, Canine, Lobo, Night Howl ni Tundra.
 - **Zeno sin su abrigo largo,** que se quedaba tieso al moverse. Conserva la chaqueta. Requiem no trae movimientos suyos para jugar, así que sigue andando como Leon.
