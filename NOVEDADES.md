@@ -2,6 +2,9 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.41
+- **Esquivar sin guardar la pistola (en pruebas):** el arreglo de la 1.2.39 no funcionaba. Ahora, los personajes con su propia esquiva deberían seguir con el arma en la mano. Si no sale bien, el registro dice por qué. Leon y HUNK siguen igual.
+
 ## Nuevo en la 1.2.40
 - **Personajes importados:** el registro apunta también cuánto pesa cada movimiento, para arreglar antes lo que se vea raro. El juego no cambia en nada más.
 
