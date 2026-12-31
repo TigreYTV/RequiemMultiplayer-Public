@@ -2,6 +2,13 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.30 (launcher 1.4.1)
+- **Esquiva con animación (en pruebas):** un personaje importado puede traer su propia esquiva: adelante, atrás y a los lados, con pistola o sin nada en las manos. Tu compañero también la ve.
+- Esos personajes esquivan con **el mismo botón que el parry**, en teclado y en mando. Si no te responde, usa la V.
+- Tundra y Sherry siguen esquivando con la V, sin animación. Leon y Grace no cambian.
+- Arreglado: al esquivar contra una pared ya no se sigue empujando contra ella.
+- Launcher: al volver a importar un personaje se cambia entero, sin dejar restos del anterior.
+
 ## Nuevo en la 1.2.29 (launcher 1.4.0)
 - **Importar personaje (en pruebas):** botón **Personajes** del launcher. Eliges el ZIP o la carpeta de un personaje que ya tengas preparado para Requiem, el launcher mira quién es y lo añade a la sala. **Quitar** borra solo lo suyo.
 - Lo ves tú y quien tenga importado el suyo; los demás ven a Leon o a Grace. El mod no trae esos modelos ni los envía de un PC a otro.
