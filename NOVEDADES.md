@@ -2,6 +2,10 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.39
+- **Llaves y tarjetas (en pruebas):** si al usar una la cámara se queda en el lector y la historia no sigue, el mod prueba primero con el personaje de la historia y, si no, te devuelve el control. F7 también lo intenta.
+- **El Espacio solo esquiva (en pruebas):** los personajes con su propia esquiva ya no deberían guardar la pistola al esquivar.
+
 ## Nuevo en la 1.2.38
 - **El Espacio solo esquiva (en pruebas):** los personajes con su propia esquiva ya no sacan el arma blanca a la vez. Leon y HUNK siguen igual.
 - **Al volver de una escena o de mirar un objeto (en pruebas):** los personajes importados ya no deberían verse tumbados en el aire un instante.
