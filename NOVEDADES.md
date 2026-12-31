@@ -2,6 +2,14 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.3.0: todos pueden con todo
+Todo esto está probado fuera del juego, pero aún no se ha visto en Requiem.
+- **Fabricar y llevar:** en la sala, cualquier personaje puede fabricar todas las recetas y llevar los objetos reservados a Leon o a Grace, también si alguien juega con Grace. Al salir de la sala vuelve a ser como en el juego original.
+- **Llaves para todos** en la historia de cualquiera de los dos.
+- **Mochila según el personaje:** un personaje importado puede llevar la mochila de Grace en vez del maletín. Si no le cabe todo, sigue con el maletín. En tu partida se guarda lo de Leon y lo de Grace como estaba; lo suyo va en un archivo aparte. En esa copia las armas van sin sus mejoras.
+- **Fogonazo:** al disparar un compañero sale el fogonazo del juego para su arma. Si no se puede, sale la luz de antes. Hace falta que los dos tengáis la 1.3.0.
+- Si el juego se cierra al probar la mochila o el fogonazo, esa parte se apaga sola la próxima vez.
+
 ## Nuevo en la 1.2.47
 - **Al aparecer ya con tu personaje, el mod no le vuelve a poner las armas** que el juego ya le ha dado. Es lo último que hacía el mod antes de un cierre visto con la 1.2.45. Falta confirmar que fuera la causa.
 - El registro apunta más pasos al aparecer, para encontrar antes el motivo si se vuelve a cerrar.
