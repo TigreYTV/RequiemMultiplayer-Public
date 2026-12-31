@@ -2,6 +2,16 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.3.2: tu aspecto
+Probado fuera del juego, aún sin ver en Requiem.
+- **«Cambiar ropa» en la sala:** eliges entre los trajes de Leon o de Grace que tiene tu cuenta. No desbloquea nada: si el juego no confirma que un traje es tuyo, no sale en la lista.
+- **También durante la partida**, en el panel del mod (Insert), en «Ropa».
+- **Tus compañeros te ven con ese traje.** Si alguno no lo tiene, te ve con la ropa normal.
+- **Columna de la derecha:** al abrir los personajes o la ropa, la lista sale a la derecha y la sala sigue a la izquierda. Si no se puede, sale donde siempre.
+- Al salir de la sala, el juego recupera el traje que tenías elegido en su menú.
+- Puede que los nombres de los trajes no sean los del juego.
+- Si el juego se cierra al poner un traje, la próxima vez sales con la ropa normal.
+
 ## Nuevo en la 1.3.1: la historia, juntos
 Probado fuera del juego, aún sin ver en Requiem.
 - **Las escenas ya no se saltan solas** cuando nadie lleva a su personaje. Se ven con el del juego, y se saltan votando con la V.
