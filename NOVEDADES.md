@@ -2,6 +2,10 @@
 
 Abre el launcher y pulsa **Actualizar**. Si no lo tienes, descarga `RequiemMultiplayer.exe`. Todos los jugadores necesitáis la misma versión.
 
+## Nuevo en la 1.2.38
+- **El Espacio solo esquiva (en pruebas):** los personajes con su propia esquiva ya no sacan el arma blanca a la vez. Leon y HUNK siguen igual.
+- **Al volver de una escena o de mirar un objeto (en pruebas):** los personajes importados ya no deberían verse tumbados en el aire un instante.
+
 ## Nuevo en la 1.2.37
 - **Personajes importados sobre Leon (en pruebas):** pueden llevar un cuchillo que no se gasta en vez del hacha, y no sonar con los quejidos de Leon. Al dejar el personaje todo vuelve a su sitio, y Leon y HUNK no cambian.
 - **Esquiva:** solo con el Espacio y siempre con la misma espera. Quien esquiva con su propia animación ya no hace parry.
